@@ -1,6 +1,5 @@
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
 import translator from '#server/facades/translator.facade.ts'
-import { table } from '#server/utils/cliUi.ts'
 
 const command = new CliCommand('translator:list')
     .need('translator')
@@ -9,7 +8,7 @@ const command = new CliCommand('translator:list')
     .action(async () => {
         const items = translator.list()
 
-        table(items)
+        command.table(items)
     })
 
 export default command

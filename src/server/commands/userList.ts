@@ -2,7 +2,6 @@
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 import { userRepository } from '@sidekick-coder/zenith-kit/server'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
-import { table } from '#server/utils/cliUi.ts'
 
 const command = new CliCommand('user:list')
     .need('db')
@@ -23,7 +22,7 @@ const command = new CliCommand('user:list')
             return
         }
 
-        table(users, [
+        command.table(users, [
             {
                 label: 'ID',
                 value: 'id'

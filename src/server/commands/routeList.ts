@@ -1,8 +1,6 @@
 import { orderBy } from 'lodash-es'
-import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
-import type { TableColumn } from '#server/utils/cliUi.ts'
-import router from '#server/facades/router.facade.ts'
-import { table } from '#server/utils/cliUi.ts'
+import { CliCommand, router  } from '@sidekick-coder/zenith-kit/server'
+import type { TableColumn } from '@sidekick-coder/zenith-kit/server'
 
 const command = new CliCommand('route:list')
     .helpGroup('router')
@@ -12,7 +10,7 @@ const command = new CliCommand('route:list')
     .option('--sort-by <field>', 'Sort by field (module, path, method)')
     .option('--sort-desc <desc>', 'Sort in descending order')
     .action(async (options: any) => {
-        let routes = router.list()
+        let routes: any[] = router.list()
 
         routes = routes.map(r => ({
             method: r.method,
@@ -69,7 +67,7 @@ const command = new CliCommand('route:list')
             })
         }
 
-        table(routes, columns)
+        command.table(routes, columns)
     })
 
 export default command
