@@ -35,7 +35,7 @@ const onSubmit = handleSubmit(async (payload) => {
         return
     }
 
-    toast.success($t('Installed successfully'))
+    toast.success($t('Updated successfully'))
 
     await new Promise(resolve => setTimeout(resolve, 800))
 

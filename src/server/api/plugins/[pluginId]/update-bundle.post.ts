@@ -29,6 +29,10 @@ export default async function({ acl, request, params }: HttpContext) {
 
     const plugin = await pluginService.repository.findByIdOrFail(pluginId)
 
+    if (plugin.developmentMode) {
+        throw new BaseException('Cannot update plugin in development mode', 422)
+    }
+
     const [error] = await tryCatch(() => pluginService.updater.bundle(plugin, { filename: filename }))
 
     if (error instanceof ShellException) {
