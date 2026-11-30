@@ -13,7 +13,7 @@ export default class extends LifecycleHook {
     public order = 97
     public hook_aliases = ['router']
 
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const router = new RouterService({
             debug: config.getOne(['router.debug', 'app.debug', 'debug'], false),
             logger: logger.child({ label: 'router' })
@@ -36,10 +36,10 @@ export default class extends LifecycleHook {
         await emmitter.emitAndWait('router:registered', { router })
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         const router = container.get<RouterService>(RouterService)
 
-        router.addSource({
+        await router.addSource({
             id: 'root',
             directory: serverPath('api'),
             prefix: '/api',

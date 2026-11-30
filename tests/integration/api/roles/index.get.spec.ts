@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { http } from '@sidekick-coder/zenith-kit/server'
+import { http, router } from '@sidekick-coder/zenith-kit/server'
 import { HttpTesterService } from '@sidekick-coder/zenith-kit/test'
 import Role from '#server/entities/role.entity.ts'
 

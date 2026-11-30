@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker'
-import { userRepository } from '@sidekick-coder/zenith-kit/server'
+import { repositories } from '@sidekick-coder/zenith-kit/server'
 
 export function makeUser(data: any = {}) {
     const payload: any = {
@@ -17,7 +17,7 @@ export function makeUser(data: any = {}) {
 export async function createUser(data: any = {}) {
     const payload = makeUser(data)
 
-    const user = await userRepository.create(payload)
+    const user = await repositories.users.create(payload)
 
     return user
 }
