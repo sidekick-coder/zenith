@@ -50,6 +50,8 @@ export async function createApp(options: AppOptions) {
         .setLogger(logger.child({ label: 'plugins' }))
         .load()
 
+    await emmiter.emitAndWait('plugins:loaded', { plugins: PluginService })
+
     await lifecycle.emit(['register', 'load', 'boot'])
 
     const app = container.get<App>('app')
