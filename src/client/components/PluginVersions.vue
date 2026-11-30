@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, PropType } from 'vue'
+import { ref, computed, watch, onMounted  } from 'vue'
+import type { PropType } from 'vue'
 import { GitCommit, GitBranch, Download, Check, GitPullRequest, RefreshCw } from 'lucide-vue-next'
 import type { GitCommitEntity, PluginEntity } from '@sidekick-coder/zenith-kit/shared'
 import { Badge, ZButton as Button, ZPagination } from '@sidekick-coder/zenith-kit/components'
