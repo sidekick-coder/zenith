@@ -85,23 +85,6 @@ export default class extends LifecycleHook {
             group: $t('Storage')
         })
 
-        // mail
-        menu.add({
-            layout: 'admin',
-            label: $t('Mailers'),
-            to: '/admin/mailers',
-            icon: 'Mail',
-            group: $t('Mailer')
-        })
-
-        menu.add({
-            layout: 'admin',
-            label: $t('Templates'),
-            to: '/admin/email-templates',
-            icon: 'Mail',
-            group: $t('Mailer')
-        })
-
         // database 
         menu.add({
             layout: 'admin',
