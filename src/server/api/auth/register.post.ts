@@ -17,6 +17,7 @@ export default defineHandler(async ({ body, cookie }) => {
     }
 
     const credentials = validator.validate(body, schemas.user.create)
+
     const result = await auth.register(credentials)
 
     if (!result.success) {

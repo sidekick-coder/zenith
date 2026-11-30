@@ -1,16 +1,11 @@
 <script setup lang="ts">
 import { LoaderCircle } from 'lucide-vue-next'
-import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/valibot'
-import * as v from 'valibot'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRouter } from 'vue-router'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import { $fetch } from '#client/utils/fetcher'
-import { Button } from '#client/components/ui/button'
-import config from '#client/facades/config.facade.ts'
-import FormTextField from '#client/components/FormTextField.vue'
+import { fetcher, config, useForm } from '@sidekick-coder/zenith-kit/client'
+import { Button, FormTextField } from '@sidekick-coder/zenith-kit/components'
+import { validator } from '@sidekick-coder/zenith-kit/shared'
 import AuthLayout from '#client/layouts/AuthLayout.vue'
 import Icon from '#client/components/Icon.vue'
 
@@ -21,29 +16,28 @@ const loadingOAuth = ref(false)
 
 const enableGoogleAuth = config.get('oauth.google_enabled', false)
 
-const { handleSubmit } = useForm({
-    validationSchema: toTypedSchema(
-        v.object({
-            name: v.pipe(v.string(), v.minLength(3)),
-            username: v.pipe(v.string(), v.minLength(3)),
-            email: v.pipe(v.string(), v.email()),
-            password: v.pipe(v.string(), v.minLength(6)),
-            confirmPassword: v.pipe(v.string(), v.minLength(6)),
-        })),
-})
+const schema = validator.create(v => v.object({
+    name: v.pipe(v.string(), v.minLength(3)),
+    username: v.pipe(v.string(), v.minLength(3)),
+    email: v.pipe(v.string(), v.email()),
+    password: v.pipe(v.string(), v.minLength(6)),
+    confirmPassword: v.pipe(v.string(), v.minLength(6)),
+}))
 
-const onSubmit = handleSubmit(async (data) => {
-    if (data.password !== data.confirmPassword) {
+const { handleSubmit, values, errorBag } = useForm(schema)
+
+async function onSuccess() {
+    if (values.password !== values.confirmPassword) {
         toast.error($t('Passwords do not match'))
         return
     }
 
     isLoading.value = true
 
-    const [error] = await tryCatch(() => $fetch('/api/auth/register', {
+    const [error] = await fetcher.try('/api/auth/register', {
         method: 'POST',
-        data: data,
-    }))
+        data: values,
+    })
 
     if (error) {
         isLoading.value = false
@@ -65,12 +59,20 @@ const onSubmit = handleSubmit(async (data) => {
     }
 
     router.push('/auth/login')
-})
+}
+
+function onError() {
+    for (const [field, error] of Object.entries(errorBag.value)) {
+        toast.error(`${field}: ${error}`)
+    }
+}
+
+const onSubmit = handleSubmit(onSuccess, onError)
 
 async function oauthRegister(provider: string) {
     loadingOAuth.value = true
 
-    const [error, response] = await $fetch.try('/api/oauth', {
+    const [error, response] = await fetcher.try('/api/oauth', {
         method: 'POST',
         data: {
             provider,
@@ -95,7 +97,7 @@ async function oauthRegister(provider: string) {
         :title="$t('Create your account')"
         :description="$t('Enter your details below to create a new account')"
     >
-        <form 
+        <form
             class="flex flex-col gap-6"
             @submit.prevent="onSubmit"
         >
@@ -152,7 +154,7 @@ async function oauthRegister(provider: string) {
                         />
                         {{ $t('Create Account') }}
                     </Button>
-    
+
                     <Button
                         v-if="enableGoogleAuth"
                         variant="outline"
@@ -165,7 +167,7 @@ async function oauthRegister(provider: string) {
                             name="mdi:google"
                             class="mr-2 h-4 w-4"
                         />
-    
+
                         {{ $t('Sign up with Google') }}
                     </Button>
                 </div>
@@ -173,8 +175,8 @@ async function oauthRegister(provider: string) {
 
             <div class="text-center text-sm">
                 {{ $t('Already have an account?') }}
-                <a 
-                    href="/auth/login" 
+                <a
+                    href="/auth/login"
                     class="underline"
                 >
                     {{ $t('Sign in') }}

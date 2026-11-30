@@ -3,8 +3,7 @@ import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import PageRequestContextEntity from '@sidekick-coder/zenith-kit/server/entities/PageRequestContextEntity'
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
 
-import { hasher, tokenRepository, userRepository, AuthService } from '@sidekick-coder/zenith-kit/server'
-import emmitter from '#server/facades/emmitter.facade.ts'
+import { hasher, tokenRepository, userRepository, AuthService, emmitter } from '@sidekick-coder/zenith-kit/server'
 import Permission from '#server/entities/permission.entity.ts'
 import UserMeta from '#server/entities/userMeta.entity.ts'
 import { loadPermissions } from '#server/loaders/createPermissionLoader.ts'
@@ -63,6 +62,8 @@ export default class extends LifecycleHook {
             .setTokenRepository(tokenRepository)
 
         container.set(AuthService, auth)
+
+        await emmitter.emitAndWait('auth:registered', { auth, })
 
         emmitter.on('page:request:start', ctx => this.onPageRequest(ctx))
     }

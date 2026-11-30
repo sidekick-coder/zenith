@@ -21,7 +21,6 @@ export default class extends LifecycleHook {
 
         container.set(MenuService, menu)
 
-
         this.menu = menu
 
         if (auth.user) {
@@ -92,7 +91,7 @@ export default class extends LifecycleHook {
             label: $t('Mailers'),
             to: '/admin/mailers',
             icon: 'Mail',
-            group: $t('Mail')
+            group: $t('Mailer')
         })
 
         menu.add({
@@ -100,7 +99,7 @@ export default class extends LifecycleHook {
             label: $t('Templates'),
             to: '/admin/email-templates',
             icon: 'Mail',
-            group: $t('Mail')
+            group: $t('Mailer')
         })
 
         // database 
@@ -159,6 +158,7 @@ export default class extends LifecycleHook {
             to: '/admin/plugins',
             icon: 'Puzzle',
             group: $t('Plugins'),
+            order: 1000
         })
 
         await emmitter.emitAndWait('menu:registered', { menu })
