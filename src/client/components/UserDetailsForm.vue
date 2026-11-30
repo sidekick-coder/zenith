@@ -6,9 +6,9 @@ import { toTypedSchema } from '@vee-validate/valibot'
 import { toast } from 'vue-sonner'
 
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, TextField, FormTextField, ZButton, ZAlert } from '@sidekick-coder/zenith-kit/components'
+import { fetcher } from '@sidekick-coder/zenith-kit/client'
 import { $fetch } from '#client/utils/fetcher.ts'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '#client/components/ui/card'
-import FormTextField from '#client/components/FormTextField.vue'
 import Button from '#client/components/Button.vue'
 import type User from '#shared/entities/user.entity.ts'
 
@@ -28,10 +28,10 @@ const schema = v.object({
 
 const { handleSubmit, setValues } = useForm({
     name: 'details',
-    validationSchema: toTypedSchema(schema), 
+    validationSchema: toTypedSchema(schema),
 })
 
-async function load(){
+async function load() {
     loading.value = true
 
     setValues(model.value)
@@ -59,7 +59,7 @@ const onSubmit = handleSubmit(async (form) => {
 
     model.value = {
         ...model.value,
-        ...form 
+        ...form
     }
 
     setTimeout(() => {
@@ -67,6 +67,59 @@ const onSubmit = handleSubmit(async (form) => {
         toast.success($t('Updated successfully.'))
     }, 800)
 })
+
+
+async function resend() {
+    const [error] = await fetcher.try('/api/auth/resend-verify-email', {
+        method: 'POST',
+        data: { user_id: model.value.id, }
+    })
+
+
+    if (error) {
+        return
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    toast.success($t('Email verification sent successfully.'))
+}
+
+async function verify() {
+    const [error, response] = await fetcher.try('/api/auth/verify-user', {
+        method: 'POST',
+        data: { user_id: model.value.id, } 
+    })
+
+    if (error) {
+        return
+    }
+
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    toast.success($t('User verified successfully.'))
+
+    model.value.verified_at = response.verified_at
+}
+
+async function unverify() {
+    const [error, response] = await fetcher.try('/api/auth/unverify-user', {
+        method: 'POST',
+        data: { user_id: model.value.id, } 
+    })
+
+    if (error) {
+        return
+    }
+
+
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    toast.success($t('User unverified successfully.'))
+
+    model.value.verified_at = response.verified_at
+}
 
 onMounted(load)
 </script>
@@ -94,6 +147,40 @@ onMounted(load)
                     :label="$t('Email')"
                     disabled
                 />
+
+                <TextField
+                    :label="$t('Verified At')"
+                    :model-value="model.verified_at ? $dt(model.verified_at) : $t('Not Verified')"
+                    readonly
+                >
+                    <template #append>
+                        <div class="ml-4 flex items-center space-x-2">
+                            <z-button
+                                v-if="!model.verified_at"
+                                variant="outline"
+                                :handler="resend"
+                            >
+                                {{ $t('Resend email') }}
+                            </z-button>
+
+                            <z-button
+                                v-if="!model.verified_at"
+                                :handler="verify"
+                            >
+                                {{ $t('Verify') }}
+                            </z-button>
+
+                            <z-alert
+                                v-if="model.verified_at"
+                                :handler="unverify"
+                            >
+                                <z-button variant="destructive">
+                                    {{ $t('Unverify') }}
+                                </z-button>
+                            </z-alert>
+                        </div>
+                    </template>
+                </TextField>
             </CardContent>
             <CardFooter class="flex justify-end">
                 <Button

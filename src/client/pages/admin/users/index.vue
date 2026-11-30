@@ -68,25 +68,6 @@ async function destroy(id: number) {
         reset()
     }, 1000)
 }
-
-async function verify(id: number) {
-    verifyingItems.value.push(id)
-    
-    const [error] = await tryCatch(() => $fetch(`/api/users/${id}/retry-email-verification`, { method: 'POST', }))
-
-    if (error) {
-        verifyingItems.value = verifyingItems.value.filter(item => item !== id)
-        return
-    }
-
-    toast.success($t('Verification email sent successfully.'))
-
-    setTimeout(() => {
-        verifyingItems.value = verifyingItems.value.filter(item => item !== id)
-    }, 1000)
-
-
-}
 </script>
 <template>
     <div class="flex">
@@ -120,20 +101,10 @@ async function verify(id: number) {
     >
         <template #row-verified_at="{ row }">
             <div
-                v-if="row.verified_at"
                 class="text-sm text-muted-foreground"
             >
-                {{ $dt(row.verified_at) }}
+                {{ row.verified_at ? $dt(row.verified_at) : $t('Not Verified') }}
             </div>
-            <Button
-                v-if="!row.verified_at"
-                variant="outline"
-                size="sm"
-                :loading="verifyingItems.includes(row.id)"
-                @click="verify(row.id)"
-            >
-                {{ $t('Resend Email') }}
-            </Button>
         </template>
 
         <template #row-actions="{ row }">

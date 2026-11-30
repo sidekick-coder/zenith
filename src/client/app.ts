@@ -1,9 +1,11 @@
 import 'iconify-icon'
 import { container, LifecycleService, RouterService } from '@sidekick-coder/zenith-kit/client'
-import { ConfigService, EmmitterService, LoggerService, TranslatorService } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService, EmmitterService, LoggerService, TranslatorService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
 import type { App } from 'vue'
 import { createTranslatorService } from './translator.ts'
 import PluginService from './services/PluginService.ts'
+
+globalThis.$try = tryCatch
 
 interface AppOptions {
     logger: LoggerService

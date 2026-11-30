@@ -1,20 +1,22 @@
 import type { ConfigService, ContainerService, TranslatorService } from '@sidekick-coder/zenith-kit/shared'
+import type { tryCatch } from '@sidekick-coder/zenith-kit/shared'
 
 // Works correctly
 export {}
 
 declare global {
-    var imports: Map<string, () => Promise<any>>
-    var importAsync: (id: string) => Promise<any>
     var __CONFIG__: any | undefined
     var __CONTAINER__: Record<string, any> | undefined
     var __STATE__: Record<string, any> | undefined
+
     var config: ConfigService | undefined // only on dev
     var container: ContainerService | undefined // only on dev
+
     var $t: TranslatorService['t']
     var $dt: TranslatorService['datetime']
     var $d: TranslatorService['date']
     var $translator: TranslatorService
+    var $try: tryCatch
 }
 
 declare module 'vue' {
