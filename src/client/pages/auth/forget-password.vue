@@ -5,10 +5,8 @@ import { toTypedSchema } from '@vee-validate/valibot'
 import * as v from 'valibot'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import { $fetch } from '#client/utils/fetcher'
-import { Button } from '#client/components/ui/button'
-import FormTextField from '#client/components/FormTextField.vue'
+import { FormTextField, Button } from '@sidekick-coder/zenith-kit/components'
+import { fetcher } from '@sidekick-coder/zenith-kit/client'
 import AuthLayout from '#client/layouts/AuthLayout.vue'
 
 const isLoading = ref(false)
@@ -22,10 +20,10 @@ const { handleSubmit } = useForm({
 const onSubmit = handleSubmit(async (data) => {
     isLoading.value = true
 
-    const [error] = await tryCatch(() => $fetch('/api/auth/forget-password', {
+    const [error] = await fetcher.try('/api/auth/forget-password', {
         method: 'POST',
         data,
-    }))
+    })
 
     isLoading.value = false
 
@@ -34,6 +32,7 @@ const onSubmit = handleSubmit(async (data) => {
     }
 
     emailSent.value = true
+
     toast.success($t('Password reset email sent!'))
 })
 </script>
@@ -90,13 +89,6 @@ const onSubmit = handleSubmit(async (data) => {
                 <p class="text-sm text-muted-foreground">
                     {{ $t('We have sent a password reset link to your email address. Please check your inbox and follow the instructions.') }}
                 </p>
-                
-                <Button
-                    class="w-full"
-                    @click="emailSent = false"
-                >
-                    {{ $t('Send Another Email') }}
-                </Button>
             </div>
 
             <div class="text-center text-sm">

@@ -51,7 +51,9 @@ export default class extends LifecycleHook {
 
         ctx.setState('permissions', permissions)
         ctx.setState('user:metas', metas)
-        ctx.setState('preferences:dark_mode', metas['admin-ui:dark_mode'] ?? false)
+
+        ctx.setConfigValue('oauth', { google_enabled: config.get('oauth.google_enabled', false), })
+        ctx.setConfigValue('auth', config.get('auth', {}))
     }
 
     public async register(): Promise<void> {

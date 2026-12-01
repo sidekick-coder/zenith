@@ -5,7 +5,7 @@ import validator from '#shared/services/validator.service.ts'
 export default defineHandler(async ({ query, response }) => {
     const token = validator.validate(query.token, v => v.string())
 
-    const [error] = await $try(() => auth.users.verifyByToken(token))
+    const [error] = await $try(() => auth.verify(token))
 
     if (error) {
         const url = makeUrl('/auth/message', {

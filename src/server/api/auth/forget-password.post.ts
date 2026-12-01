@@ -5,10 +5,13 @@ import validator from '#shared/services/validator.service.ts'
 export default defineHandler(async ({ body }) => {
     const data = validator.validate(body, v => v.object({ email: v.pipe(v.string(), v.email()), }))
 
-    await auth.forgetPassword(data.email)
+    const user = await auth.users.findOne({ email: data.email, })
 
-    return {
-        success: true,
-        message: $t('Password reset email sent'),
+    if (!user) {
+        return { success: true, }
     }
+
+    await auth.sendPasswordResetEmail(user)
+
+    return { success: true, }
 })
