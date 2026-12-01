@@ -1,7 +1,7 @@
 import { createSSRApp } from 'vue'
 import type { App as VueApp } from 'vue'
+import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import di from '../utils/di'
-import LifecycleHook from '#shared/entities/lifecycleHook.entity.ts'
 import logger from '#client/facades/logger.facade.ts'
 import Root from '#client/Root.vue'
 
