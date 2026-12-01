@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
-import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref  } from 'vue'
 import { useRouteQuery } from '@sidekick-coder/zenith-kit/components'
 import { toast } from 'vue-sonner'
 
-import { layout } from '@sidekick-coder/zenith-kit/client'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import Tabs from '#client/components/ui/tabs/Tabs.vue'
-import TabsList from '#client/components/ui/tabs/TabsList.vue'
-import TabsTrigger from '#client/components/ui/tabs/TabsTrigger.vue'
-import TabsContent from '#client/components/ui/tabs/TabsContent.vue'
-import { $fetch } from '#client/utils/fetcher.ts'
-import type User from '#shared/entities/user.entity.ts'
+import { fetcher, layout } from '@sidekick-coder/zenith-kit/client'
+import type { UserSchema } from '@sidekick-coder/zenith-kit/shared'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sidekick-coder/zenith-kit/components'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,7 +14,7 @@ const userId = route.params.id as string
 
 const tab = useRouteQuery('tab', 'details')
 const loading = ref(false)
-const user = ref<User>()
+const user = ref<UserSchema>()
 
 const tabs = [
     {
@@ -66,7 +61,7 @@ const tabs = [
 async function load() {
     loading.value = true
 
-    const [error, response] = await tryCatch(() => $fetch<User>(`/api/users/${route.params.id}`))
+    const [error, response] = await fetcher.try<UserSchema>(`/api/users/${route.params.id}`)
 
     if (error) {
         loading.value = false

@@ -1,33 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import DataTable, { defineColumns } from '#client/components/DataTable.vue'
-import { $fetch } from '#client/utils/fetcher.ts'
+import type { UserSchema } from '@sidekick-coder/zenith-kit/shared'
+import { ZAlert, ZDataTable, ZButton, Icon, ClientOnly } from '@sidekick-coder/zenith-kit/components'
+import { fetcher, defineColumns } from '@sidekick-coder/zenith-kit/client'
 import UserDialog from '#client/components/UserDialog.vue'
-import Button from '#client/components/Button.vue'
-import Icon from '#client/components/Icon.vue'
-import AlertButton from '#client/components/AlertButton.vue'
-import ClientOnly from '#client/components/ClientOnly.vue'
-import User from '#shared/entities/user.entity.ts'
 import { useFetchPagination } from '#client/composables/useFetchPagination.ts'
 
-const loading = ref(false)
+const { items, loading, total, load, reset } = useFetchPagination<UserSchema>('/api/users', { limit: 20, })
 
-const { items, total, load, reset } = useFetchPagination<User>('/api/users', {
-    limit: 20,
-    serialize: row => User.from(row),
-})
-
-const deletingItems = ref<number[]>([])
-const verifyingItems = ref<number[]>([])
-
-const columns = defineColumns<User>([
+const columns = defineColumns<UserSchema>([
     {
         id: 'id',
         label: 'ID',
         field: 'id',
-        width: 50,
+        class: 'w-12',
     },
     {
         id: 'name',
@@ -53,20 +39,17 @@ const columns = defineColumns<User>([
 ])
 
 async function destroy(id: number) {
-    deletingItems.value.push(id)
-    
-    const [error] = await tryCatch(() => $fetch(`/api/users/${id}`, { method: 'DELETE', }))
+    const [error] = await fetcher.try(`/api/users/${id}`, { method: 'DELETE', })
 
     if (error) {
-        toast.error($t('Failed to delete user.'))
-        deletingItems.value = []
-        return
+        throw error
     }
 
-    setTimeout(() => {
-        toast.success($t('User deleted successfully.'))
-        reset()
-    }, 1000)
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    toast.success($t('Deleted successfully.'))
+
+    await load()
 }
 </script>
 <template>
@@ -75,7 +58,7 @@ async function destroy(id: number) {
             {{ $t('Users') }}
         </h1>
         <div class="flex items-center gap-2">
-            <Button
+            <ZButton
                 variant="outline"
                 size="icon"
                 :disabled="loading"
@@ -85,47 +68,45 @@ async function destroy(id: number) {
                     name="RotateCcw"
                     :class="{ 'animate-spin': loading }"
                 />
-            </Button>
+            </ZButton>
 
-            <ClientOnly>
+            <client-only>
                 <UserDialog @submit="reset" />
-            </ClientOnly>
+            </client-only>
         </div>
     </div>
-    <DataTable
-        ref="tableRef"
+
+    <ZDataTable
         v-model:rows="items"
         v-model:total="total"
         v-model:loading="loading"
         :columns="columns"
     >
         <template #row-verified_at="{ row }">
-            <div
-                class="text-sm text-muted-foreground"
-            >
+            <div class="text-sm text-muted-foreground">
                 {{ row.verified_at ? $dt(row.verified_at) : $t('Not Verified') }}
             </div>
         </template>
 
         <template #row-actions="{ row }">
             <div class="flex items-center gap-2 justify-end">
-                <Button
+                <ZButton
                     variant="ghost"
                     :to="`/admin/users/${row.id}`"
                     size="sm"
                 >
                     <Icon name="edit" />
-                </Button>
+                </ZButton>
 
-                <AlertButton 
-                    variant="ghost"
-                    size="sm"
-                    :loading="deletingItems.includes(row.id)"
-                    @confirm="destroy(row.id)"
-                >
-                    <Icon name="trash" />
-                </AlertButton>
+                <ZAlert :handler="() => destroy(row.id)">
+                    <ZButton
+                        variant="ghost"
+                        size="sm"
+                    >
+                        <Icon name="trash" />
+                    </ZButton>
+                </ZAlert>
             </div>
         </template>
-    </DataTable>
+    </ZDataTable>
 </template>

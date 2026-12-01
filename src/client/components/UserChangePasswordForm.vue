@@ -4,17 +4,14 @@ import * as v from 'valibot'
 import { toTypedSchema } from '@vee-validate/valibot'
 import { toast } from 'vue-sonner'
 import { ref } from 'vue'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '#client/components/ui/card'
-import FormTextField from '#client/components/FormTextField.vue'
-import Button from '#client/components/Button.vue'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, FormTextField, ZButton as Button } from '@sidekick-coder/zenith-kit/components'
 
-import { $fetch } from '#client/utils/fetcher.ts'
-import type User from '#shared/entities/user.entity.ts'
+import type { UserSchema } from '@sidekick-coder/zenith-kit/shared'
+import { fetcher } from '@sidekick-coder/zenith-kit/client'
 
 const saving = ref(false)
 
-const model = defineModel<User>({
+const model = defineModel<UserSchema>({
     type: Object,
     required: true,
 })
@@ -47,21 +44,21 @@ const { handleSubmit } = useForm({
 const onSubmit = handleSubmit(async (values) => {
     saving.value = true
 
-    const [error] = await tryCatch(() =>$fetch(`/api/users/${model.value.id}/password`, {
+    const [error] = await fetcher.try(`/api/users/${model.value.id}/password`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-    }))
+        data: values
+    })
 
     if (error) {
         saving.value = false
         return
     }
 
-    setTimeout(() => {
-        saving.value = false
-        toast.success($t('Password changed successfully.'))
-    }, 800)
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    saving.value = false
+
+    toast.success($t('Password changed successfully.'))
 })
 </script>
 

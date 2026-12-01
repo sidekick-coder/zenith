@@ -5,17 +5,14 @@ import * as v from 'valibot'
 import { toTypedSchema } from '@vee-validate/valibot'
 import { toast } from 'vue-sonner'
 
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, TextField, FormTextField, ZButton, ZAlert } from '@sidekick-coder/zenith-kit/components'
 import { fetcher } from '@sidekick-coder/zenith-kit/client'
-import { $fetch } from '#client/utils/fetcher.ts'
-import Button from '#client/components/Button.vue'
-import type User from '#shared/entities/user.entity.ts'
+import type { UserSchema } from '@sidekick-coder/zenith-kit/shared'
 
 const loading = ref(false)
 const saving = ref(false)
 
-const model = defineModel<User>({
+const model = defineModel<UserSchema>({
     type: Object,
     required: true,
 })
@@ -42,14 +39,13 @@ async function load() {
 }
 
 
-const onSubmit = handleSubmit(async (form) => {
+const onSubmit = handleSubmit(async (data) => {
     saving.value = true
 
-    const [error] = await tryCatch(() => $fetch(`/api/users/${model.value.id}`, {
+    const [error] = await fetcher.try(`/api/users/${model.value.id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-    }))
+        data,
+    })
 
     if (error) {
         toast.error($t('Failed to update.'))
@@ -57,15 +53,14 @@ const onSubmit = handleSubmit(async (form) => {
         return
     }
 
-    model.value = {
-        ...model.value,
-        ...form
-    }
+    model.value.name = data.name
+    model.value.username = data.username
 
-    setTimeout(() => {
-        saving.value = false
-        toast.success($t('Updated successfully.'))
-    }, 800)
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    saving.value = false
+
+    toast.success($t('Updated successfully.'))
 })
 
 
@@ -74,7 +69,6 @@ async function resend() {
         method: 'POST',
         data: { user_id: model.value.id, }
     })
-
 
     if (error) {
         return
@@ -88,7 +82,7 @@ async function resend() {
 async function verify() {
     const [error, response] = await fetcher.try('/api/auth/verify-user', {
         method: 'POST',
-        data: { user_id: model.value.id, } 
+        data: { user_id: model.value.id, }
     })
 
     if (error) {
@@ -106,7 +100,7 @@ async function verify() {
 async function unverify() {
     const [error, response] = await fetcher.try('/api/auth/unverify-user', {
         method: 'POST',
-        data: { user_id: model.value.id, } 
+        data: { user_id: model.value.id, }
     })
 
     if (error) {
@@ -183,12 +177,12 @@ onMounted(load)
                 </TextField>
             </CardContent>
             <CardFooter class="flex justify-end">
-                <Button
+                <ZButton
                     type="submit"
                     :loading="saving"
                 >
                     {{ $t('Update') }}
-                </Button>
+                </ZButton>
             </CardFooter>
         </Card>
     </form>

@@ -18,6 +18,9 @@
             "dom.iterable"
         ],
         "paths": {
+            "vue": [
+                "node_modules/vue/dist/vue.d.ts"
+            ],
             "#client/*": [
                 "client/*"
             ],
