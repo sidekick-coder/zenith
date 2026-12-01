@@ -1,7 +1,4 @@
-import { defineAuthHandler } from '@sidekick-coder/zenith-kit/server'
-import BaseException from '#server/exceptions/base.ts'
-import db from '#server/facades/db.facade.ts'
-import Role from '#server/entities/role.entity.ts'
+import { defineAuthHandler, repositories } from '@sidekick-coder/zenith-kit/server'
 import validator from '#shared/services/validator.service.ts'
 
 export default defineAuthHandler(async ({ body, acl }) => {
@@ -12,13 +9,5 @@ export default defineAuthHandler(async ({ body, acl }) => {
         description: v.optional(v.string()),
     }))
 
-    const row = await db.insertInto('roles').values(payload)
-        .returningAll()
-        .executeTakeFirst()
-
-    if (!row) {
-        throw new BaseException('Failed to create role', 500)
-    }
-
-    return new Role(row)
+    return repositories.roles.create(payload)
 })

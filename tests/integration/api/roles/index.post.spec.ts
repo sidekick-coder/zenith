@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { http } from '@sidekick-coder/zenith-kit/server'
+import { http, repositories } from '@sidekick-coder/zenith-kit/server'
 import { HttpTesterService } from '@sidekick-coder/zenith-kit/test'
-import Role from '#server/entities/role.entity.ts'
 
 describe('POST /api/roles', () => {
     let api: HttpTesterService
@@ -26,9 +25,20 @@ describe('POST /api/roles', () => {
 
         const response = await api.post('/api/roles', payload)
 
-        expect(response.body).toEqual({ deleted_at: null })
+        expect(response.body).toEqual({ 
+            id: expect.any(Number),
+            name: payload.name,
+            description: payload.description,
+            created_at: expect.any(String),
+            updated_at: expect.any(String),
+            deleted_at: null,
+        })
 
-        await expect(Role.findOne({ where: eb => eb('name', '=', payload.name), }))
-            .resolves.toMatchObject(payload)
+        const role = await repositories.roles.findByIdOrFail(response.body.id)
+
+        expect(role).toMatchObject({
+            name: payload.name,
+            description: payload.description,
+        })
     })
 })

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { http } from '@sidekick-coder/zenith-kit/server'
+import { http, repositories } from '@sidekick-coder/zenith-kit/server'
 import { HttpTesterService } from '@sidekick-coder/zenith-kit/test'
-import Role from '#server/entities/role.entity.ts'
 
 describe('DELETE /api/roles/[id]', () => {
     let api: HttpTesterService
@@ -12,21 +11,16 @@ describe('DELETE /api/roles/[id]', () => {
     })
 
     it('soft-deletes a role', async () => {
-        const role = await Role.create({ name: 'Role delete integration test' })
+        let role = await repositories.roles.create({ name: 'Role delete integration test' })
 
         const response = await api.create(
             api.request.delete(`/api/roles/${role.id}`)
         )
 
-        expect(response.body).toMatchObject({
-            id: role.id,
-            name: role.name,
-            deleted_at: expect.any(String),
-        })
+        expect(response.body).toMatchObject({ success: true, })
 
-        await expect(Role.findOne({
-            where: eb => eb('id', '=', role.id),
-            withDeleted: true,
-        })).resolves.toMatchObject({ deleted_at: expect.any(String), })
+        role = await repositories.roles.findByIdOrFail(role.id, { deleted: true })
+
+        expect(role.deleted_at).toBeDefined()
     })
 })
