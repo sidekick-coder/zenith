@@ -55,33 +55,34 @@ items.value = menu.list({
             collapsible="icon"
             variant="sidebar"
         >
-            <SidebarHeader
-                class="border-b h-14 shrink-0 justify-center py-0"
+            <router-link
+                to="/admin"
+                class="hover:bg-sidebar-accent"
                 :class="cn(open ? 'mb-4' : '')"
             >
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            size="lg"
-                            as-child
-                        >
-                            <router-link to="/admin">
-                                <Logo
-                                    :class="open ? 'size-8' : 'size-6 mx-auto'"
-                                    :class-icon="open ? 'size-5' : 'size-3'"
-                                />
+                <SidebarHeader
+                    class="border-b h-14 shrink-0 justify-center py-0"
+                >
 
-                                <span
-                                    v-show="open"
-                                    class="font-medium"
-                                >
-                                    {{ title }}
-                                </span>
-                            </router-link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarHeader>
+                    <div
+                        class="flex items-center gap-2 px-1 py-1.5 text-left text-sm"
+                    >
+                        <Logo
+                            :class="open ? 'size-8' : 'size-6 mx-auto'"
+                            :class-icon="open ? 'size-5' : 'size-3'"
+                        />
+
+                        <span
+                            v-show="open"
+                            class="font-medium"
+                        >
+                            {{ title }}
+                        </span>
+                    </div>
+
+
+                </SidebarHeader>
+            </router-link>
 
 
 

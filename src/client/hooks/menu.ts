@@ -145,6 +145,15 @@ export default class extends LifecycleHook {
             order: 1000
         })
 
+        menu.add({
+            layout: 'admin',
+            label: $t('Marketplace'),
+            to: '/admin/plugins/marketplace',
+            icon: 'Puzzle',
+            group: $t('plugins'),
+            order: 1000
+        })
+
         await emmitter.emitAndWait('menu:registered', { menu })
     }
 
