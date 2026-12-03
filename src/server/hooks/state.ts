@@ -9,10 +9,6 @@ export default class extends LifecycleHook {
     public async onPageRequest(ctx: PageRequestContextEntity): Promise<void> {
         ctx.head.push({
             title: config.get('site.name') || 'Zenith',
-            // htmlAttrs: {
-            //     lang: config.get('translator.defaultLocale') || 'en',
-            //     class: ctx.nodeState.get('preferences:dark_mode') ? 'dark' : 'light'
-            // },
             meta: [
                 {
                     name: 'viewport',
@@ -35,8 +31,6 @@ export default class extends LifecycleHook {
         ctx.setConfigValue('branding', config.get('branding', {}))
         ctx.setConfigValue('setup', config.get('setup') || {})
         ctx.setConfigValue('emmitter.debug', emmitter.debug)
-        // ctx.setConfigValue('auth', config.get('auth', {}))
-        // ctx.setConfigValue('oauth', { google_enabled: config.get('oauth.google_enabled', false), })
         ctx.setConfigValue('plugins', { debug: config.getOne(['plugins.debug', 'app.debug', 'debug'], false), })
     }
 

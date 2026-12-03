@@ -12,7 +12,7 @@ export default class extends LifecycleHook {
             label: $t('Dashboards'),
             to: '/admin/dashboards',
             icon: 'LayoutDashboard',
-            group: $t('Dashboards')
+            group: $t('dashboards')
         })
     }
 
@@ -33,15 +33,7 @@ export default class extends LifecycleHook {
             label: $t('Users'),
             to: '/admin/users',
             icon: 'Users',
-            group: $t('Auth')
-        })
-
-        menu.add({
-            layout: 'admin',
-            label: $t('Roles'),
-            to: '/admin/roles',
-            icon: 'Shield',
-            group: $t('Auth')
+            group: $t('users')
         })
 
         menu.add({
@@ -49,20 +41,29 @@ export default class extends LifecycleHook {
             label: $t('Permissions'),
             to: '/admin/permissions',
             icon: 'Lock',
-            group: $t('Auth')
+            group: $t('authorization')
         })
 
         menu.add({
+            layout: 'admin',
+            label: $t('Roles'),
+            to: '/admin/roles',
+            icon: 'Shield',
+            group: $t('authorization')
+        })
+
+
+        menu.add({
             label: $t('Tokens'),
-            group: $t('Auth'),
+            group: $t('tokens'),
             layout: 'admin',
             icon: 'Key',
             to: '/admin/tokens'
         })
 
         menu.add({
-            label: $t('Settings'),
-            group: $t('Auth'),
+            label: $t('General'),
+            group: $t('auth'),
             layout: 'admin',
             icon: 'Settings',
             to: '/admin/config/auth'
@@ -74,7 +75,7 @@ export default class extends LifecycleHook {
             label: $t('Drives'),
             to: '/admin/drives',
             icon: 'Folder',
-            group: $t('Storage')
+            group: $t('storage')
         })
 
         menu.add({
@@ -82,7 +83,7 @@ export default class extends LifecycleHook {
             label: $t('Files'),
             to: '/admin/files',
             icon: 'File',
-            group: $t('Storage')
+            group: $t('files')
         })
 
         // database 
@@ -91,15 +92,15 @@ export default class extends LifecycleHook {
             label: $t('Migrations'),
             to: '/admin/migrations',
             icon: 'Database',
-            group: $t('Database')
+            group: $t('database')
         })
 
         menu.add({
             layout: 'admin',
             label: $t('Seeders'),
             to: '/admin/seeders',
-            icon: 'Database',
-            group: $t('Database')
+            icon: 'database',
+            group: $t('database')
         })
 
 
@@ -107,30 +108,30 @@ export default class extends LifecycleHook {
         menu.add({
             label: $t('General'),
             layout: 'admin',
-            group: $t('Site'),
+            group: $t('design'),
             icon: 'Settings',
             to: '/admin/settings/site/general'
         })
 
         menu.add({
-            label: $t('Appearance'),
+            label: $t('Themes'),
             layout: 'admin',
-            group: $t('Site'),
+            group: $t('design'),
             icon: 'Palette',
             to: '/admin/settings/site/appearance'
         })
 
         menu.add({
-            group: $t('Site'),
-            label: $t('PWA'),
+            group: $t('pwa'),
+            label: $t('General'),
             icon: 'Tablet',
             layout: 'admin',
             to: '/admin/settings/site/pwa'
         })
 
         menu.add({
-            group: $t('Others'),
-            label: $t('Translator'),
+            group: $t('localization'),
+            label: $t('General'),
             layout: 'admin',
             to: '/admin/translator/general'
         })
@@ -140,7 +141,7 @@ export default class extends LifecycleHook {
             label: $t('Plugins'),
             to: '/admin/plugins',
             icon: 'Puzzle',
-            group: $t('Plugins'),
+            group: $t('plugins'),
             order: 1000
         })
 

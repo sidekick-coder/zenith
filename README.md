@@ -19,3 +19,4 @@ A plugin based Typescript engine to create apps.
 - idea: install themes and also allow configure themes from the admin dashboard
 - idea: generic component registry (to use to customize front-end pages like add tabs, add buttons, add sections, etc)
 - idea: remove config s3, it was not very useful, the idea was not needed filesystem, but since the app will always needs plugin files this feature was not worth it for the maintenance cost
+- idea: kill dark theme toggle, since this can be already achieved via themes

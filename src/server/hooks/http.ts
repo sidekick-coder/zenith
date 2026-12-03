@@ -6,12 +6,17 @@ import router from '@sidekick-coder/zenith-kit/server/facades/router'
 import env from '@sidekick-coder/zenith-kit/server/facades/env'
 import HttpService from '@sidekick-coder/zenith-kit/server/services/HttpService'
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
+import type { EventContract } from '@sidekick-coder/zenith-kit/server'
 
 export default class extends LifecycleHook {
     public order = 99
     public hook_aliases = ['http']
 
-    public async onRegister(): Promise<void> {
+    public async state(ctx: EventContract['page:request:start']): Promise<void> {
+        ctx.setConfigValue('http', config.get('http', {}))
+    }
+
+    public async register(): Promise<void> {
         const http = new HttpService({
             logger: logger,
             router: router,
@@ -32,10 +37,12 @@ export default class extends LifecycleHook {
 
         container.set(HttpService, http)
 
+        emmitter.on('page:request:start', ctx => this.state(ctx))
+
         await emmitter.emitAndWait('http:registered', { http })
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         const http = container.get<HttpService>(HttpService)
 
         http.router = router
@@ -44,7 +51,7 @@ export default class extends LifecycleHook {
         await emmitter.emitAndWait('http:loaded', { http })
     }
 
-    public async onBoot(): Promise<void> {
+    public async boot(): Promise<void> {
         const http = container.get<HttpService>(HttpService)
 
         http.start()
@@ -52,7 +59,7 @@ export default class extends LifecycleHook {
         await emmitter.emitAndWait('http:booted', { http })
     }
 
-    public async onShutdown(): Promise<void> {
+    public async shutdown(): Promise<void> {
         const http = container.get<HttpService>(HttpService)
 
         await http.stop()

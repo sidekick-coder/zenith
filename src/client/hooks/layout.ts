@@ -1,6 +1,6 @@
 import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import { LayoutService, container, emmitter, router } from '@sidekick-coder/zenith-kit/client'
-import { AdminLayout } from '@sidekick-coder/zenith-kit/components'
+import AdminLayout from '#client/layouts/AdminLayout.vue'
 
 export default class extends LifecycleHook {
     public order = 11
