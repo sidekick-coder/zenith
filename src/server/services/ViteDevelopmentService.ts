@@ -33,7 +33,7 @@ export default class ViteDevelopmentService extends ViteService {
 
         let mod: any | null = null
 
-        const filePath = basePath('src', 'client', 'entry-node.ts') + '?t=' + Date.now()
+        const filePath = basePath('src', 'client', 'entry-node.ts')
 
         mod = await this.server.ssrLoadModule(filePath) as any
 
@@ -98,12 +98,6 @@ export default class ViteDevelopmentService extends ViteService {
         const body = html.child('body')
 
         ctx.head.push({
-            // link: [
-            //     {
-            //         rel: 'stylesheet',
-            //         href: '/src/client/assets/styles.css'
-            //     },
-            // ],
             script: [
                 {
                     type: 'module',
@@ -161,7 +155,7 @@ export default class ViteDevelopmentService extends ViteService {
 
         const { transformHtmlTemplate } = await import('@unhead/vue/server')
 
-        result = await transformHtmlTemplate(rendered.head, result)
+        result = transformHtmlTemplate(rendered.head, result)
 
         await emmitter.emitAndWait('page:request:after-render', ctx)
 

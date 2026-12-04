@@ -31,7 +31,9 @@ export default class PluginService extends BasePluginService {
     }
 
     public async registerDirsFromEnv() {
-        const entries = env.get('ZENITH_PLUGINS_DIR', [])
+        const entries = [] as string[]
+
+        entries.push(...env.get('ZENITH_PLUGIN', []))
 
         for (const dir of entries) {
             this.repository.addDirectory(dir)

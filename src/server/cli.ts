@@ -13,7 +13,7 @@ const logger = LoggerWinsonService.create({
     ]
 })
 
-const { config, emmiter, lifecycle, env } = await createApp({ logger })
+const { config, emmiter, lifecycle } = await createApp({ logger })
 
 const cli = CliService
     .create()
@@ -21,13 +21,7 @@ const cli = CliService
     .setDebug(config.getOne(['cli.debug', 'app.debug', 'debug'], false))
     .setEmmitter(emmitter)
 
-const dirs = [serverPath('commands')]
-
-dirs.push(...env.get('ZENITH_COMMAND_DIR'))
-
-for (const dir of dirs) {
-    cli.addDir(dir)
-}
+cli.addDir(serverPath('commands'))
 
 container.set(CliService, cli)
 
