@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { MenuItem } from '@sidekick-coder/zenith-kit/client'
-import { parseTo } from '@sidekick-coder/zenith-kit/client'
+import { menu, parseTo } from '@sidekick-coder/zenith-kit/client'
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -15,21 +15,17 @@ import {
     Collapsible,
     CollapsibleTrigger,
     CollapsibleContent,
-    Icon
+    ZIcon
 } from '@sidekick-coder/zenith-kit/components'
 import { cn } from '@sidekick-coder/zenith-kit/client'
 
-const props = defineProps({
-    items: {
-        type: Array as () => MenuItem[],
-        required: true
-    },
+defineProps({
     open: {
         type: Boolean,
         default: true
     }
 })
-
+const items = ref<MenuItem[]>([])
 const groups = ref<GroupedMenu[]>([])
 
 interface GroupedMenu {
@@ -39,11 +35,15 @@ interface GroupedMenu {
     items: any[]
 }
 
+
 function load() {
     const result = [] as GroupedMenu[]
-    const items = props.items
+    items.value = menu.list({
+        layout: 'admin',
+        allowed: true,
+    })
 
-    for (const item of items) {
+    for (const item of items.value) {
         const group = item.group || 'ungrouped'
 
         let current = result.find(g => g.id === group)
@@ -67,7 +67,7 @@ function load() {
 }
 
 function hasChildren(item: MenuItem) {
-    return props.items.some(i => i.parent === item.id)
+    return items.value.some(i => i.parent === item.id)
 }
 
 load()
@@ -105,7 +105,7 @@ load()
                             <SidebarMenuItem>
                                 <CollapsibleTrigger as-child>
                                     <SidebarMenuButton :tooltip="item.label">
-                                        <Icon :name="item.icon || 'heroicons:cube'" />
+                                        <z-icon :icon="item.icon || 'heroicons:cube'" />
                                         <span>{{ item.label }}</span>
                                     </SidebarMenuButton>
                                 </CollapsibleTrigger>
@@ -113,15 +113,13 @@ load()
                                     <SidebarMenuSub>
                                         <SidebarMenuSubItem>
                                             <SidebarMenuButton
-                                                v-for="child in items.filter((i: MenuItem) => i.parent === item.id)"
+                                                v-for="child in items.filter((i) => i.parent === item.id)"
                                                 :key="child.label"
                                                 as-child
                                                 :is-active="child.to === $route.path"
                                                 :tooltip="child.label"
                                             >
-                                                <RouterLink
-                                                    :to="parseTo(child.to ?? '#')"
-                                                >
+                                                <RouterLink :to="parseTo(child.to ?? '#')">
                                                     {{ child.label }}
                                                 </RouterLink>
                                             </SidebarMenuButton>
@@ -142,9 +140,8 @@ load()
                                     :to="parseTo(item.to ?? '#')"
                                     :target="item.target ?? '_self'"
                                 >
-                                    <Icon
-                                        :name="item.icon || 'heroicons:cube'"
-
+                                    <z-icon
+                                        :icon="item.icon || 'lucide:box'"
                                         :class="cn(
                                             open ? '' : 'mx-auto'
                                         )"

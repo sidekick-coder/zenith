@@ -45,6 +45,9 @@ export default defineConfig(() => {
             allowedHosts,
             watch: {
                 ignored: [
+                    '**/dist',
+                    '**/test-results',
+                    '**/data',
                     '**/src/shared',
                     '**/src/server',
                     '**/.env', // Ignores .env files in the root and subdirectories

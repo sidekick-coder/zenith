@@ -30,7 +30,7 @@ async function handleLogout() {
                     <div class="p-4 rounded-full bg-primary/10 backdrop-blur-sm animate-[wiggle_3s_ease-in-out_infinite]">
                         <Icon
                             class="text-6xl text-primary"
-                            name="hand-heart"
+                            name="lucide:hand-heart"
                         />
                     </div>
                 </div>

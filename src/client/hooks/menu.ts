@@ -62,7 +62,7 @@ export default class extends LifecycleHook {
         })
 
         menu.add({
-            label: $t('General'),
+            label: $t('Config'),
             group: $t('auth'),
             layout: 'admin',
             icon: 'Settings',
@@ -75,7 +75,7 @@ export default class extends LifecycleHook {
             label: $t('Drives'),
             to: '/admin/drives',
             icon: 'Folder',
-            group: $t('storage')
+            group: $t('old-storage')
         })
 
         menu.add({
@@ -106,7 +106,7 @@ export default class extends LifecycleHook {
 
         // site
         menu.add({
-            label: $t('General'),
+            label: $t('Config'),
             layout: 'admin',
             group: $t('design'),
             icon: 'Settings',
@@ -123,7 +123,7 @@ export default class extends LifecycleHook {
 
         menu.add({
             group: $t('pwa'),
-            label: $t('General'),
+            label: $t('Config'),
             icon: 'Tablet',
             layout: 'admin',
             to: '/admin/settings/site/pwa'
@@ -131,7 +131,7 @@ export default class extends LifecycleHook {
 
         menu.add({
             group: $t('localization'),
-            label: $t('General'),
+            label: $t('Config'),
             layout: 'admin',
             to: '/admin/translator/general'
         })

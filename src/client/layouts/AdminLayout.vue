@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { ref, } from 'vue'
 import { useHead } from '@unhead/vue'
-import { menu, useCookie, cn } from '@sidekick-coder/zenith-kit/client'
+import { useCookie, cn } from '@sidekick-coder/zenith-kit/client'
 import {
     Sidebar,
     SidebarInset,
     SidebarProvider,
     SidebarHeader,
     SidebarContent,
-    SidebarMenu,
-    SidebarMenuItem,
-    SidebarMenuButton,
     SidebarTrigger,
     Breadcrumb,
     BreadcrumbList,
@@ -37,13 +33,6 @@ defineProps({
         type: String,
         default: 'Dashboard',
     },
-})
-
-const items = ref<any[]>([])
-
-items.value = menu.list({
-    layout: 'admin',
-    allowed: true,
 })
 </script>
 
@@ -87,16 +76,7 @@ items.value = menu.list({
 
 
             <SidebarContent :class="cn(open ? 'gap-4' : 'gap-0')">
-                <div v-if="!items.length">
-                    <p class="p-4 text-sm text-muted-foreground">
-                        {{ $t('No menu items available.') }}
-                    </p>
-                </div>
-
-                <AdminLayoutMenu
-                    :items="items"
-                    :open="open"
-                />
+                <AdminLayoutMenu :open="open" />
             </SidebarContent>
         </Sidebar>
 
