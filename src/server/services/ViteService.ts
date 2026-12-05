@@ -9,7 +9,7 @@ export interface ViteServiceOptions {
 }
 
 export default class ViteService {
-    public static __container_entry_key = 'ViteService'
+    public static __container_key = 'ViteService'
     public logger: LoggerService
     public debug: boolean
 

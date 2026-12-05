@@ -2,7 +2,7 @@ import { AclEntity, PermissionEntity as Permission, LifecycleHook } from '@sidek
 import { container, config, logger } from '@sidekick-coder/zenith-kit/client'
 
 export default class AclLifecycleHook extends LifecycleHook {
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const state = container.get<Record<string, any>>('state')
 
         let permissions: Pick<Permission, 'action' | 'subject' | 'name'>[] = []

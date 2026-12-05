@@ -7,7 +7,7 @@ import Root from '#client/Root.vue'
 
 export default class AppLifecycleHook extends LifecycleHook {
     public order = 999
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const app = createSSRApp(Root)
 
         app.config.errorHandler = function (err, vm, info) {
@@ -17,7 +17,7 @@ export default class AppLifecycleHook extends LifecycleHook {
         di.set('app', app)
     }
     
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         const app = di.get<VueApp>('app')
 
         app.config.globalProperties.$t = $t

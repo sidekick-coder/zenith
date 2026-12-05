@@ -4,7 +4,7 @@ import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 export default class DriveLifecycleHook extends LifecycleHook {
     public order = 3
     public aliases = ['drive']
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const service = new DriveService({
             debug: config.get('drive.debug') || config.get('app.debug'),
             logger: logger.child({ label: 'drive' }) 
@@ -13,13 +13,9 @@ export default class DriveLifecycleHook extends LifecycleHook {
         container.set(DriveService, service)
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         const drive = container.get<DriveService>(DriveService)
 
         await drive.load()
-    }
-
-    public async onBoot(): Promise<void> {
-        
     }
 }

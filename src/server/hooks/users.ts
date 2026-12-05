@@ -41,7 +41,7 @@ export default class UsersLifecycleHook extends LifecycleHook {
         }
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         if (!config.get('users.auto', false)) {
             await this.checkUserCount()
             return

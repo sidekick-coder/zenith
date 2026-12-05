@@ -3,7 +3,7 @@ import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import ToastSonnerService from '#client/services/ToastSonnerService.ts'
 
 export default class ToastHook extends LifecycleHook {
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
 
         const toast = new ToastSonnerService()
 

@@ -49,13 +49,13 @@ export default class extends LifecycleHook {
 
     }
 
-    public async onBoot(): Promise<void> {
+    public async boot(): Promise<void> {
         const router = container.get<RouterService>(RouterService)
 
         await router.load()
     }
 
-    public async onShutdown(): Promise<void> {
+    public async shutdown(): Promise<void> {
         const router = container.get<RouterService>(RouterService)
 
         router.clear()

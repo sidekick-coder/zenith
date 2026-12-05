@@ -14,18 +14,19 @@ export default class ViteLifecycleHook extends LifecycleHook {
     public order = 98
     public aliases = ['vite']
 
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const logger = container.get<LoggerService>(LoggerService)
 
         let service: ViteService | null = null
 
         const options: ViteServiceOptions = {
             logger: logger.child({ label: 'vite' }),
-            debug: config.getOne(['app.debug', 'vite.debug', 'debug'], false),
+            debug: config.getOne(['app.debug', 'vite.debug'], false),
         }
 
         if (env.development || env.test) {
             const { default: ViteDevelopmentService } = await import('#server/services/ViteDevelopmentService.ts')
+
             service = new ViteDevelopmentService(options)
         }
 
@@ -41,7 +42,7 @@ export default class ViteLifecycleHook extends LifecycleHook {
         container.set(ViteService, service)
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
         const app = container.get<HttpService>(HttpService)
         const vite = container.get<ViteService>(ViteService)
 
@@ -50,7 +51,7 @@ export default class ViteLifecycleHook extends LifecycleHook {
         app.onUnhandlerRouted = async (req, res) => vite.handle(req, res)
     }
 
-    public async onShutdown(): Promise<void> {
+    public async shutdown(): Promise<void> {
         const vite = container.get<ViteService>(ViteService)
 
         await vite.close()

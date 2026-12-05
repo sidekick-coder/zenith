@@ -2,7 +2,7 @@ import { container, AuthService, config } from '@sidekick-coder/zenith-kit/clien
 import { UserEntity, LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 
 export default class AuthLifecycleHook extends LifecycleHook {
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
         const state = container.get<Record<string, any>>('state')
 
         let user = null as UserEntity | null

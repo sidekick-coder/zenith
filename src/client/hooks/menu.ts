@@ -157,7 +157,7 @@ export default class extends LifecycleHook {
         await emmitter.emitAndWait('menu:registered', { menu })
     }
 
-    public async onBoot(): Promise<void> {
+    public async boot(): Promise<void> {
         const menu = container.get<MenuService>(MenuService)
 
         config.get<string>('menu.hide', '').split(',')
