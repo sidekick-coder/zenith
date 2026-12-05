@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
-import type { ComponentExposed } from 'vue-component-type-helpers'
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
+import { useFetchPagination } from '@sidekick-coder/zenith-kit/client'
+import { ZBtn } from '@sidekick-coder/zenith-kit/components'
 import { defineColumns } from '#client/components/DataTable.vue'
 
 import { $fetch } from '#client/utils/fetcher.ts'
@@ -17,7 +18,11 @@ import acl from '#client/facades/acl.facade.ts'
 
 const query = ref({ include: ['metas', 'url'], })
 
-const tableRef = ref<ComponentExposed<typeof DataTable>>()
+const { items, load } = useFetchPagination('/api/files', {
+    serialize: row => File.from(row),
+    query: { include: ['metas', 'url'], } ,
+})
+
 
 const loading = ref(false)
 const uploading = ref(false)
@@ -58,10 +63,6 @@ const columns = defineColumns<File>([
     { id: 'actions' }
 ])
 
-async function load(){
-    await tableRef.value?.load()
-}
-
 function reset(){
     selected.value = []
     load()
@@ -77,13 +78,10 @@ async function upload(){
 
     uploading.value = true
 
-    const form = new FormData()
-
-    form.append('file', file)
-
     const [error] = await tryCatch(() => $fetch('/api/files/upload', {
         method: 'POST',
-        body: form,
+        body: file,
+        query: { client_name: file.name, }
     }))
 
     if (error) {
@@ -123,13 +121,13 @@ async function destroy(id: number) {
             {{ $t('Files') }}
         </h1>
         <div class="flex items-center gap-2">
-            <Button
+            <z-btn
                 variant="outline"
                 :disabled="loading"
-                @click="load"
+                :handler="load"
             >
                 {{ $t('Reload') }}
-            </Button>
+            </z-btn>
             <Button
                 :disabled="loading"
                 @click="upload"
@@ -141,10 +139,9 @@ async function destroy(id: number) {
 
     <DataTable
         v-model:loading="loading"
+        :rows="items"
         :columns="columns"
-        :serialize="row => File.from(row)"
         :fetch-query="query"
-        fetch="/api/files"
         row-key="id"
     >
         <template #row-filename="{ row }">
