@@ -14,6 +14,9 @@ logger.info = console.log
 logger.error = console.log
 logger.warn = console.log
 logger.debug = console.log
+logger.verbose = (...args) => {
+    // console.log( ...args)
+}
 
 const env = EnvService
     .create()
@@ -129,21 +132,19 @@ async function run() {
     const nodeEnv = env.get('NODE_ENV')
 
     const watchEntries = [
-        path.join(import.meta.dirname, 'server'),
-        path.join(import.meta.dirname, 'shared'),
+        path.resolve(import.meta.dirname, '..', 'src', 'server'),
+        path.resolve(import.meta.dirname, '..', 'src', 'shared'),
     ]
+
+    let envEntries = env.get('ZENITH_SERVER_WATCH', '')
+
+    envEntries = Array.isArray(envEntries) ? envEntries : envEntries.split(':')
+
+    envEntries.map(e => watchEntries.push(e))
 
     if (nodeEnv === 'production' || !serverWatch || watchEntries.length === 0) {
         return
     }
-
-    console.log(process.env['ZENITH_SERVER_WATCH'])
-
-
-    // const watchEntries = (env.get('ZENITH_SERVER_WATCH', ''))
-    //     .split(',')
-    //     .filter(Boolean)
-    //     .map(e => path.resolve(process.cwd(), e))
 
     if (!watchEntries.length) {
         logger.warn('No watch entries specified.')
@@ -157,7 +158,6 @@ async function run() {
         'dist'
     ]
 
-    logger.info('watching for changes', { entries: watchEntries, })
 
     const watcher = chokidar.watch(watchEntries, {
         persistent: true,
@@ -183,6 +183,7 @@ async function run() {
 
     watcher.on('ready', () => {
         logger.debug('watcher ready, watching for changes...')
+        logger.verbose('watching entries', { entries: watchEntries, })
     })
 
 }
