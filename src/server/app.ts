@@ -8,6 +8,7 @@ import ConfigService from '@sidekick-coder/zenith-kit/shared/services/ConfigServ
 import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server/utils/basePath'
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
 
+import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import PluginService from '#server/services/PluginService.ts'
 import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
 
@@ -66,7 +67,7 @@ export async function createApp(options: AppOptions = {}) {
 
     // emmitter
     const emmiter = new EmmitterService({
-        debug: config.getOne(['emmitter.debug', 'app.debug', 'debug'], false),
+        debug: config.getOne(['emmitter.debug', 'app.debug'], false),
         logger: logger.child({ label: 'emmitter' }),
     })
 
@@ -74,10 +75,16 @@ export async function createApp(options: AppOptions = {}) {
 
     // lifecycle
     const lifecycle = new LifecycleService({
-        debug: config.getOne(['lifecycle.debug', 'app.debug', 'debug'], false),
+        debug: config.getOne(['lifecycle.debug', 'app.debug'], false),
         logger: logger.child({ label: 'lifecycle' }),
-        onError: async (error) => {
-            logger.error(error.message, error)
+        onError: async (err, ctx) => {
+            const error = new Error(err.message || 'Lifecycle error')
+
+            error.name = err.name || 'LifecycleError'
+
+            Object.assign(error, ctx)
+
+            logger.error(error)
 
             process.exit(1)
         }

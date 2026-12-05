@@ -1,5 +1,5 @@
 import { register } from 'module'
-import { dataPath } from '@sidekick-coder/zenith-kit/server'
+import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server'
 import { createApp } from './app.ts'
 import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
 
@@ -23,7 +23,7 @@ if (isProd && prettyLogger) {
     logger.warn('Pretty logging is enabled in production.')
 }
 
-const { lifecycle } = await createApp({ logger })
+const { lifecycle, config } = await createApp({ logger })
 
 async function exit(code = 0) {
     process.exit(code)
@@ -38,6 +38,6 @@ process.on('message', (data: any) => {
     }
 })
 
-await lifecycle.emit(['register', 'load', 'boot'])
+// console.log('server starting...', { config: config.dump(), })
 
-// await lifecycle.emit('shutdown')
+await lifecycle.emit(['register', 'load', 'boot'])

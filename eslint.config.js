@@ -28,6 +28,7 @@ export default defineConfigWithVueTs(
     importPlugin.flatConfigs.typescript,
     {
         rules: {
+            'no-undef': 'off',
             'indent': ['error', 4],
             'semi': ['error', 'never'],
             'quotes': ['error', 'single'],
