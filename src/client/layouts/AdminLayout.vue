@@ -37,35 +37,35 @@ defineProps({
 </script>
 
 <template>
-    <SidebarProvider
-        v-model:open="open"
-    >
+    <SidebarProvider v-model:open="open">
         <Sidebar
             collapsible="icon"
             variant="sidebar"
         >
             <router-link
                 to="/admin"
-                class="hover:bg-sidebar-accent"
-                :class="cn(open ? 'mb-4' : '')"
+                class="hover:bg-sidebar-accent mb-4"
             >
-                <SidebarHeader
-                    class="border-b h-14 shrink-0 justify-center py-0"
-                >
+                <SidebarHeader class="border-b h-14 shrink-0 justify-center py-0">
 
-                    <div
-                        class="flex items-center gap-2 px-1 py-1.5 text-left text-sm"
-                    >
+                    <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm justify-start">
                         <Logo
-                            :class="open ? 'size-8' : 'size-6 mx-auto'"
-                            :class-icon="open ? 'size-5' : 'size-3'"
+                            class="transition-all duration-300"
+                            :class="cn(
+                                'transition-all duration-300',
+                                open ? 'size-8' : 'size-6 mx-auto'
+                            )"
+                            :class-icon="cn(
+                                'transition-all duration-300',
+                                open ? 'size-5' : 'size-3'
+                            )"
                         />
 
                         <span
                             v-show="open"
-                            class="font-medium"
+                            class="font-medium transition-all duration-300 line-clamp-1"
                         >
-                            {{ title }}
+                            admin
                         </span>
                     </div>
 
@@ -112,4 +112,3 @@ defineProps({
         </SidebarInset>
     </SidebarProvider>
 </template>
-

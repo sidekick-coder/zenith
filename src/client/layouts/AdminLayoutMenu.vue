@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import type { MenuItem } from '@sidekick-coder/zenith-kit/client'
 import { menu, parseTo } from '@sidekick-coder/zenith-kit/client'
+import { RouterLink } from 'vue-router'
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -18,6 +19,12 @@ import {
     ZIcon
 } from '@sidekick-coder/zenith-kit/components'
 import { cn } from '@sidekick-coder/zenith-kit/client'
+import {
+    TooltipProvider,
+    Tooltip,
+    TooltipTrigger,
+    TooltipContent
+} from '@sidekick-coder/zenith-kit/components'
 
 defineProps({
     open: {
@@ -130,24 +137,46 @@ load()
                         </Collapsible>
 
                         <SidebarMenuItem v-else-if="!item.parent">
+                            <TooltipProvider v-if="!open">
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <SidebarMenuButton
+                                            :as="RouterLink"
+                                            :is-active="item.to === $route.path"
+                                            :tooltip="item.label"
+                                            size="sm"
+                                            :to="parseTo(item.to ?? '#')"
+                                            :target="item.target ?? '_self'"
+                                        >
+                                            <z-icon
+                                                :icon="item.icon || 'lucide:box'"
+                                                :class="cn(
+                                                    open ? '' : 'mx-auto'
+                                                )"
+                                            />
+                                        </SidebarMenuButton>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="right">
+                                        <span>{{ group.label.toLowerCase() }} - {{ item.label }}</span>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                             <SidebarMenuButton
-                                as-child
+                                v-else
+                                :as="RouterLink"
                                 :is-active="item.to === $route.path"
                                 :tooltip="item.label"
                                 size="sm"
+                                :to="parseTo(item.to ?? '#')"
+                                :target="item.target ?? '_self'"
                             >
-                                <RouterLink
-                                    :to="parseTo(item.to ?? '#')"
-                                    :target="item.target ?? '_self'"
-                                >
-                                    <z-icon
-                                        :icon="item.icon || 'lucide:box'"
-                                        :class="cn(
-                                            open ? '' : 'mx-auto'
-                                        )"
-                                    />
-                                    <span v-if="open">{{ item.label.toLowerCase() }}</span>
-                                </RouterLink>
+                                <z-icon
+                                    :icon="item.icon || 'lucide:box'"
+                                    :class="cn(
+                                        open ? '' : 'mx-auto'
+                                    )"
+                                />
+                                <span>{{ item.label.toLowerCase() }}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </template>
