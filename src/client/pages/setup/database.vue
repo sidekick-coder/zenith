@@ -1,19 +1,17 @@
 <script setup lang="ts">
-import { toTypedSchema } from '@vee-validate/valibot'
-import { useForm } from 'vee-validate'
-import * as v from 'valibot'
 import { ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import Button from '#client/components/Button.vue'
-import Card from '#client/components/ui/card/Card.vue'
-import CardDescription from '#client/components/ui/card/CardDescription.vue'
-import CardFooter from '#client/components/ui/card/CardFooter.vue'
-import CardHeader from '#client/components/ui/card/CardHeader.vue'
-import CardTitle from '#client/components/ui/card/CardTitle.vue'
-import { $fetch } from '#client/utils/fetcher.ts'
-import FormTextField from '#client/components/FormTextField.vue'
-import CardContent from '#client/components/ui/card/CardContent.vue'
+import {  validator } from '@sidekick-coder/zenith-kit/shared'
+import { fetcher, toast, useForm } from '@sidekick-coder/zenith-kit/client'
+import {
+    Button,
+    Card,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+    FormTextField,
+    CardContent
+} from '@sidekick-coder/zenith-kit/components'
 
 import FormSelect from '#client/components/FormSelect.vue'
 
@@ -23,31 +21,30 @@ const isTestLoading = ref(false)
 const types = [
     {
         value: 'sqlite',
-        label: $t('SQLite') 
+        label: $t('SQLite')
     },
     {
         value: 'mysql',
-        label: $t('MySQL') 
+        label: $t('MySQL')
     },
     {
         value: 'postgresql',
-        label: $t('PostgreSQL') 
+        label: $t('PostgreSQL')
     },
 ]
 
-const { handleSubmit, values, setFieldValue } = useForm({
-    validationSchema: toTypedSchema(
-        v.object({
-            type: v.picklist(types.map(t => t.value), $t('Database Type')),
-            options: v.any()
-        })),
-})
+const schema = validator.create(v => v.object({
+    type: v.picklist(types.map(t => t.value), $t('Database Type')),
+    options: v.any()
+}))
+
+const { handleSubmit, values, setFieldValue } = useForm(schema)
 
 
 const onTestConnection = handleSubmit(async (data) => {
     isTestLoading.value = true
 
-    const [error, response] = await $fetch.try('/api/setup/database/test', {
+    const [error, response] = await fetcher.try('/api/setup/database/test', {
         method: 'POST',
         data,
     })
@@ -64,11 +61,9 @@ const onTestConnection = handleSubmit(async (data) => {
 const onSubmit = handleSubmit(async (data) => {
     isLoading.value = true
 
-    const [error] = await tryCatch(() => {
-        return $fetch('/api/setup/database', {
-            method: 'POST',
-            data
-        })
+    const [error] = await fetcher.try('/api/setup/database', {
+        method: 'POST',
+        data
     })
 
     if (error) {
@@ -76,12 +71,11 @@ const onSubmit = handleSubmit(async (data) => {
         return
     }
 
-    
-    setTimeout(async () => {
-        isLoading.value = false
-        toast.success('Database setup completed successfully!')
-        window.location.href = '/setup/user' // Redirect to the next step
-    }, 1000)
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    toast.success('Database setup completed successfully!')
+
+    window.location.href = '/setup/user' // Redirect to the next step
 })
 
 function loadDefaults() {
@@ -114,9 +108,7 @@ watch(() => values.type, loadDefaults, { immediate: true })
         class="h-dvh w-dvw flex items-center justify-center"
         @submit.prevent="onSubmit"
     >
-        <Card
-            class="w-full max-w-md"
-        >
+        <Card class="w-full max-w-md">
             <CardHeader>
                 <CardTitle>
                     {{ $t('Database') }}

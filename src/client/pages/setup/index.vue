@@ -27,7 +27,7 @@ import CardTitle from '#client/components/ui/card/CardTitle.vue'
                 <Button
                     to="/setup/database"
                 >
-                    {{ $t('Start Setup') }}
+                    {{ $t('Start') }}
                 </Button>
             </CardFooter>
         </Card>

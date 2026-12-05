@@ -1,6 +1,20 @@
-import { config, dataPath, defineHandler, env, migrator } from '@sidekick-coder/zenith-kit/server'
+import { config, dataPath, defineHandler, env, logger, migrator } from '@sidekick-coder/zenith-kit/server'
 import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import db from '#server/facades/db.facade.ts'
+
+async function migrate(){
+    const migrations = await migrator.list({ source: 'root' })
+
+    for (const migration of migrations) {
+        const [error] = await $try(async () => migrator.migrateUp(migration))
+
+        if (error) {
+            throw error
+        }
+
+        logger.info(`migrated ${migration.status} "${migration.filename}"`)
+    }
+}
 
 export default defineHandler( async ({ body }) => {
     const payload = body
@@ -38,7 +52,7 @@ export default defineHandler( async ({ body }) => {
     const [error] = await $try(async () => {
         await db.load('default')
 
-        await migrator.latestOrFail({ source: 'root' })
+        await migrate()
     })
 
     if (error) {
