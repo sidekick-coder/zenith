@@ -159,9 +159,11 @@ export default class DatabaseService extends DatabaseGateway<Database> {
         container.set(DatabaseService, db)
         container.set(DatabaseGateway, db)
 
-        this.logger.info('loaded', {
-            connection: name,
-            dialect: connection.dialect,
-        })
+        if (this.debug) {
+            this.logger.debug('loaded', {
+                connection: name,
+                dialect: connection.dialect,
+            })
+        }
     }
 }

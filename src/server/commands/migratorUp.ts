@@ -1,15 +1,16 @@
 import { confirm } from '@inquirer/prompts'
 import { migrator } from '@sidekick-coder/zenith-kit/server'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
+import { status } from './migratorStatus.ts'
+import { migrate } from './migratorLatest.ts'
 
 interface Options {
     step?: number
     source?: string
+    yes?: boolean
 }
 
 const command = new CliCommand('migrator:up')
-
-const colors = command.colors
 
 command
     .need('db', 'migrator', 'shell', 'drive')
@@ -17,8 +18,10 @@ command
     .description('Run pending migrations')
     .option('-n, --step-number <number>', 'Number of migrations to run', Number)
     .option('-s, --source <string>', 'Filter by source name')
+    .option('-y, --yes', 'Skip confirmation prompt')
     .action(async (options: Options) => {
         const step = options.step ?? 1
+
         let pending = await migrator.list({ source: options.source })
 
         pending = pending
@@ -31,39 +34,22 @@ command
             return
         }
 
-        command.table(pending, [
-            {
-                label: 'name',
-                value: 'name' 
-            },
-            {
-                label: 'source',
-                value: i => i.source || colors.dim('root'),
-                width: 20 
-            },
-        ])
+        if (!options.yes) {
 
-        const confirmed = await confirm({
-            message: `Run ${pending.length} migration(s)?`,
-            default: true,
-        })
+            status(pending)
 
-        if (!confirmed) {
-            console.log('Cancelled')
-            return
+            const confirmed = await confirm({
+                message: `Run ${pending.length} migration(s)?`,
+                default: true,
+            })
+
+            if (!confirmed) {
+                console.log('Cancelled')
+                return
+            }
         }
 
-        const results = await migrator.migrate({
-            source: options.source,
-            steps: step 
-        })
-
-        command.table(results.map(m => ({
-            name: m.name,
-            source: m.source,
-            result: m.result === 'success' ? colors.green(m.result) : colors.red(m.result),
-            error: m.error ? m.error.message : null,
-        })))
+        await migrate(pending)
     })
 
 export default command

@@ -1,9 +1,30 @@
 import { confirm } from '@inquirer/prompts'
-import { migrator } from '@sidekick-coder/zenith-kit/server'
+import { MigrationEntity, migrator } from '@sidekick-coder/zenith-kit/server'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
+import orderBy from 'lodash-es/orderBy.js'
+import { status } from './migratorStatus.ts'
 
 interface Options {
     source?: string
+    yes?: boolean
+}
+
+export async function rollback(migrations: MigrationEntity[]) {
+    for await (const migration of migrations) {
+        const [error] = await $try(() => migrator.migrateDown(migration))
+
+        if (error) {
+            console.log(command.colors.red('[failed]'), migration.name, error.message)
+            return
+        }
+
+        if (migration.status === 'skipped') {
+            console.log(command.colors.dim('[skipped]'), migration.name)
+            continue
+        }
+
+        console.log(command.colors.blue('[rolled back]'), migration.name)
+    }
 }
 
 const command = new CliCommand('migrator:rollback')
@@ -11,48 +32,36 @@ const command = new CliCommand('migrator:rollback')
     .helpGroup('migrator')
     .description('Rollback pending migrations')
     .option('-s, --source <string>', 'Filter by source name')
+    .option('-y, --yes', 'Skip confirmation prompt')
     .action(async (options: Options) => {
-        let executed = await migrator.list({ source: options.source })
+        let migrations = await migrator.list({ source: options.source, })
 
-        executed = executed
-            .filter(m => !!m.executedAt)
-            .sort((a, b) => a.name.localeCompare(b.name))
+        migrations = migrations.filter(m => m.status === 'executed')
 
-        if (executed.length === 0) {
+        migrations  = orderBy(migrations, ['executedAt', 'source', 'name'], ['desc', 'desc', 'desc'])
+
+        if (migrations.length === 0) {
             console.log('No pending migrations')
             return
         }
 
-        command.table(executed, [
-            {
-                label: 'name',
-                value: 'name' 
-            },
-            {
-                label: 'source',
-                value: i => i.source || command.colors.dim('root'),
-                width: 20 
-            },
-        ])
+        if (!options.yes) {
+            console.log('The following migrations will be rolled back:')
 
-        const confirmed = await confirm({
-            message: `Rollback ${executed.length} migration(s)?`,
-            default: true,
-        })
+            status(migrations)
 
-        if (!confirmed) {
-            console.log('Cancelled')
-            return
+            const confirmed = await confirm({
+                message: `Rollback ${migrations.length} migration(s)?`,
+                default: true,
+            })
+
+            if (!confirmed) {
+                console.log('Cancelled')
+                return
+            }
         }
 
-        const results = await migrator.rollback({ source: options.source })
-
-        command.table(results.map(m => ({
-            name: m.name,
-            source: m.source,
-            result: m.result === 'success' ? command.colors.green(m.result) : command.colors.red(m.result),
-            error: m.error ? m.error.message : null,
-        })))
+        await rollback(migrations)
     })
 
 export default command

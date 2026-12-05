@@ -1,9 +1,29 @@
 import { confirm } from '@inquirer/prompts'
-import { migrator } from '@sidekick-coder/zenith-kit/server'
+import { MigrationEntity, migrator } from '@sidekick-coder/zenith-kit/server'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
+import { status } from './migratorStatus.ts'
 
 interface Options {
     source?: string
+    yes?: boolean
+}
+
+export async function migrate(migrations: MigrationEntity[]) {
+    for await (const migration of migrations) {
+        const [error] = await $try(() => migrator.migrateUp(migration))
+
+        if (error) {
+            console.log(command.colors.red('[failed]'), migration.name, error.message)
+            return
+        }
+
+        if (migration.status === 'skipped') {
+            console.log(command.colors.dim('[skipped]'), migration.name)
+            continue
+        }
+
+        console.log(command.colors.green('[executed]'), migration.name)
+    }
 }
 
 const command = new CliCommand('migrator:latest')
@@ -13,6 +33,7 @@ command
     .helpGroup('migrator')
     .description('Run all pending migrations')
     .option('-s, --source <string>', 'Filter by source name')
+    .option('-y, --yes', 'Skip confirmation prompt')
     .action(async (options: Options) => {
         let pending = await migrator.list({ source: options.source })
 
@@ -25,36 +46,22 @@ command
             return
         }
 
-        command.table(pending, [
-            {
-                label: 'name',
-                value: 'name' 
-            },
-            {
-                label: 'source',
-                value: i => i.source || command.colors.dim('root'),
-                width: 20 
-            },
-        ])
+        if (!options.yes) {
+            status(pending)
 
-        const confirmed = await confirm({
-            message: `Run ${pending.length} migration(s)?`,
-            default: true,
-        })
+            const confirmed = await confirm({
+                message: `Run ${pending.length} migration(s)?`,
+                default: true,
+            })
 
-        if (!confirmed) {
-            console.log('Cancelled')
-            return
+            if (!confirmed) {
+                console.log('Cancelled')
+                return
+            }
         }
 
-        const results = await migrator.latest({ source: options.source })
 
-        command.table(results.map(m => ({
-            name: m.name,
-            source: m.source,
-            result: m.result === 'success' ? command.colors.green(m.result) : command.colors.red(m.result),
-            error: m.error ? m.error.message : null,
-        })))
+        await migrate(pending)
     })
 
 export default command

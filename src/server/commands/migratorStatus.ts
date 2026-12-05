@@ -6,6 +6,39 @@ const command = new CliCommand('migrator:status')
 
 const colors = command.colors
 
+export function status(migrations: MigrationEntity[]) {
+    command.table(migrations, [
+        {
+            label: 'source',
+            width: 20,
+            value: i => i.source || colors.dim('root'),
+        },
+        {
+            label: 'status',
+            width: 20,
+            value: i => {
+                if (i.status === 'pending') {
+                    return colors.yellow(i.status)
+                }
+
+                if (i.status === 'executed') {
+                    return colors.green(i.status)
+                }
+
+                if (i.status === 'skipped') {
+                    return colors.dim(i.status)
+                }
+
+                return i.status
+            }
+        },
+        {
+            label: 'name',
+            value: 'name',
+        },
+    ])
+}
+
 command
     .need('db', 'migrator', 'plugins')
     .helpGroup('migrator')
@@ -16,36 +49,7 @@ command
 
         items = orderBy(items, ['status', 'source', 'name'], ['asc', 'desc', 'asc'])
 
-        command.table(items, [
-            {
-                label: 'source',
-                width: 20,
-                value: i => i.source || colors.dim('root'),
-            },
-            {
-                label: 'status',
-                width: 20,
-                value: i => {
-                    if (i.status === 'pending') {
-                        return colors.yellow(i.status)
-                    }
-
-                    if (i.status === 'executed') {
-                        return colors.green(i.status)
-                    }
-
-                    if (i.status === 'skipped') {
-                        return colors.dim(i.status)
-                    }
-
-                    return i.status
-                }
-            },
-            {
-                label: 'name',
-                value: 'name',
-            },
-        ])
+        status(items)
     })
 
 

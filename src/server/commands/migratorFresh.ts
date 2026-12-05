@@ -2,6 +2,9 @@ import { confirm } from '@inquirer/prompts'
 import { migrator } from '@sidekick-coder/zenith-kit/server'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
 import orderBy from 'lodash-es/orderBy.js'
+import { status } from './migratorStatus.ts'
+import { rollback } from './migratorRollback.ts'
+import { migrate } from './migratorLatest.ts'
 
 interface Options {
     source?: string
@@ -17,9 +20,9 @@ const command = new CliCommand('migrator:fresh')
     .option('-y, --yes', 'Skip confirmation prompt')
     .action(async (options: Options) => {
         let migrations = await migrator.list({ source: options.source, })
-        let rollback = migrations.filter(m => m.status === 'executed')
+        let executed = migrations.filter(m => m.status === 'executed')
 
-        rollback = orderBy(rollback, ['executedAt', 'source', 'name'], ['desc', 'desc', 'desc'])
+        executed = orderBy(migrations, ['executedAt', 'source', 'name'], ['desc', 'desc', 'desc'])
         migrations = orderBy(migrations, ['executedAt', 'source', 'name'], ['asc', 'asc', 'asc'])
 
         if (options.steps !== undefined) {
@@ -33,25 +36,16 @@ const command = new CliCommand('migrator:fresh')
 
 
         if (!options.yes) {
-            const columns = [
-                {
-                    label: 'source',
-                    value: 'source',
-                    width: 20 
-                },
-                {
-                    label: 'name',
-                    value: 'name' 
-                },
-            ]
-
-            if (rollback.length > 0) {
+            if (executed.length > 0) {
                 console.log('The following migrations will be rolled back:')
 
-                command.table(rollback, columns)
+                status(executed)
             }
 
-            command.table(migrations, columns)
+            console.log('The following migrations will be re-run:')
+
+            status(migrations)
+
 
             const confirmed = await confirm({
                 message: `rollback ${migrations.length} migration(s) and re-run them?`,
@@ -65,39 +59,9 @@ const command = new CliCommand('migrator:fresh')
         }
 
 
+        await rollback(executed)
 
-        for await (const migration of rollback) {
-            const [error] = await $try(() => migrator.migrateDown(migration))
-
-            if (error) {
-                console.log(command.colors.red('[failed]'), migration.name, error.message)
-                return
-            }
-
-            if (migration.status === 'skipped') {
-                console.log(command.colors.dim('[skipped]'), migration.name)
-                continue
-            }
-
-            console.log(command.colors.blue('[rolled back]'), migration.name)
-        }
-
-        for await (const migration of migrations) {
-            const [error] = await $try(() => migrator.migrateUp(migration))
-
-            if (error) {
-                console.log(command.colors.red('[failed]'), migration.name, error.message)
-                return
-            }
-
-            if (migration.status === 'skipped') {
-                console.log(command.colors.dim('[skipped]'), migration.name)
-                continue
-            }
-
-            console.log(command.colors.green('[executed]'), migration.name)
-        }
-
+        await migrate(migrations)
     })
 
 export default command
