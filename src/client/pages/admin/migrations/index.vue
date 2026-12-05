@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { toast } from 'vue-sonner'
-import { RefreshCw, ArrowUp, ArrowDown, EllipsisVertical } from 'lucide-vue-next'
-import { $fetch } from '#client/utils/fetcher.ts'
-import PageTitle from '#client/components/PageTitle.vue'
-import PageSubtitle from '#client/components/PageSubtitle.vue'
-import DataTable, { defineColumns } from '#client/components/DataTable.vue'
-import AlertButton from '#client/components/AlertButton.vue'
-import Button from '#client/components/Button.vue'
-import Badge from '#client/components/ui/badge/Badge.vue'
-import { Input } from '#client/components/ui/input'
+import { EllipsisVertical } from 'lucide-vue-next'
+import { ZBtn, ZAlert, ZIcon } from '@sidekick-coder/zenith-kit/components'
+import { fetcher } from '@sidekick-coder/zenith-kit/client'
 import {
+    Input,
+    PageTitle,
+    PageSubtitle,
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '#client/components/ui/dropdown-menu'
+    DropdownMenuGroup,
+    DropdownMenuItem,
+} from '@sidekick-coder/zenith-kit/components'
+import { orderBy } from 'lodash-es'
+import { $fetch } from '#client/utils/fetcher.ts'
+import DataTable, { defineColumns } from '#client/components/DataTable.vue'
+import Button from '#client/components/Button.vue'
+import Badge from '#client/components/ui/badge/Badge.vue'
 
 interface Migration {
     name: string
@@ -24,11 +28,23 @@ interface Migration {
     executedAt: string | null
 }
 
+interface MigratePayload {
+    limit?: number
+    name?: string | string[]
+    source?: string | null
+}
+
 const migrations = ref<Migration[]>([])
 const loading = ref(false)
 const source = ref('')
 const operation = ref<string | null>(null)
-const loadingMigration = ref<string | null>(null)
+
+const alertProps = ref({
+    open: false,
+    title: '',
+    description: '',
+    handler: () => { },
+})
 
 const columns = defineColumns<Migration>([
     {
@@ -38,12 +54,16 @@ const columns = defineColumns<Migration>([
     {
         field: 'source',
         label: $t('Source'),
-        width: 200,
     },
     {
         id: 'status',
         label: $t('Status'),
-        width: 120,
+    },
+    {
+        id: 'executedAt',
+        label: $t('Executed At'),
+        field: row => row.executedAt ? $dt(row.executedAt) : $t('N/A'),
+        width: 200,
     },
     {
         id: 'actions',
@@ -56,138 +76,80 @@ async function load() {
     loading.value = true
 
     const query = source.value ? `?source=${encodeURIComponent(source.value)}` : ''
-    const [, data] = await $fetch.try(`/api/migrations${query}`)
+    const [error, data] = await $fetch.try(`/api/migrations${query}`)
 
-    migrations.value = Array.isArray(data) ? (data as Migration[]) : []
+    if (error) {
+        toast.error($t('Failed to load migrations'))
+        return
+    }
+
+    let items = Array.isArray(data) ? (data as Migration[]) : []
+
+    items = orderBy(items, ['executedAt', 'source', 'name'], ['desc', 'desc', 'desc'])
+
+    migrations.value = items
+
+    await new Promise(resolve => setTimeout(resolve, 500))
 
     loading.value = false
 }
 
-onMounted(load)
 
-async function up() {
-    operation.value = 'up'
-
-    const body: any = { steps: 1 }
-    if (source.value) body.source = source.value
-
-    const [error] = await $fetch.try('/api/migrations/up', {
+async function migrate(data?: MigratePayload) {
+    const [error] = await fetcher.try('/api/migrations/migrate', {
         method: 'POST',
-        body 
+        data
     })
 
-    operation.value = null
-
     if (error) return
 
-    toast.success($t('Migration step up applied successfully'))
-    load()
-}
-
-async function down() {
-    operation.value = 'down'
-
-    const body: any = { steps: 1 }
-    if (source.value) body.source = source.value
-
-    const [error] = await $fetch.try('/api/migrations/down', {
-        method: 'POST',
-        body 
-    })
-
-    operation.value = null
-
-    if (error) return
-
-    toast.success($t('Migration step down applied successfully'))
-    load()
-}
-
-async function rollback() {
-    operation.value = 'rollback'
-
-    const body: any = {}
-    if (source.value) body.source = source.value
-
-    const [error] = await $fetch.try('/api/migrations/rollback', {
-        method: 'POST',
-        body 
-    })
-
-    operation.value = null
-
-    if (error) return
-
-    toast.success($t('Migrations rolled back successfully'))
-    load()
-}
-
-async function fresh() {
-    operation.value = 'fresh'
-
-    const body: any = {}
-    if (source.value) body.source = source.value
-
-    const [error] = await $fetch.try('/api/migrations/fresh', {
-        method: 'POST',
-        body 
-    })
-
-    operation.value = null
-
-    if (error) return
-
-    toast.success($t('Fresh migrations applied successfully'))
-    load()
-}
-
-async function migrateOne(migration: Migration) {
-    loadingMigration.value = migration.name
-
-    const [error] = await $fetch.try(
-        `/api/migrations/${encodeURIComponent(migration.name)}/up`,
-        { method: 'POST' }
-    )
-
-    loadingMigration.value = null
-
-    if (error) return
+    await new Promise(resolve => setTimeout(resolve, 500))
 
     toast.success($t('Migration applied successfully'))
+
     load()
 }
 
-async function rollbackOne(migration: Migration) {
-    loadingMigration.value = migration.name
-
-    const [error] = await $fetch.try(
-        `/api/migrations/${encodeURIComponent(migration.name)}/down`,
-        { method: 'POST' }
-    )
-
-    loadingMigration.value = null
+async function rollback(data?: MigratePayload) {
+    const [error] = await $fetch.try('/api/migrations/rollback', {
+        method: 'POST',
+        data
+    })
 
     if (error) return
 
-    toast.success($t('Migration rolled back successfully'))
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    toast.success($t('Migrations rolled back successfully'))
+
     load()
 }
 
-async function freshOne(migration: Migration) {
-    loadingMigration.value = migration.name
-
-    const [error] = await $fetch.try(
-        `/api/migrations/${encodeURIComponent(migration.name)}/fresh`,
-        { method: 'POST' }
-    )
-
-    loadingMigration.value = null
+async function fresh(data?: MigratePayload) {
+    const [error] = await $fetch.try('/api/migrations/fresh', {
+        method: 'POST',
+        data
+    })
 
     if (error) return
 
-    toast.success($t('Migration refreshed successfully'))
+    await new Promise(resolve => setTimeout(resolve, 500))
+
+    toast.success($t('Migrations refreshed successfully'))
+
     load()
 }
+
+function showAlert(title: string, description: string, handler: () => void) {
+    alertProps.value = {
+        open: true,
+        title,
+        description,
+        handler,
+    }
+}
+
+onMounted(load)
 </script>
 
 <template>
@@ -201,6 +163,13 @@ async function freshOne(migration: Migration) {
             </PageSubtitle>
         </div>
 
+        <z-alert
+            v-model:open="alertProps.open"
+            :title="alertProps.title"
+            :description="alertProps.description"
+            :handler="alertProps.handler"
+        />
+
         <div class="flex items-center gap-2">
             <Input
                 v-model="source"
@@ -209,48 +178,54 @@ async function freshOne(migration: Migration) {
                 @keyup.enter="load"
             />
 
-            <Button
+            <z-btn
                 variant="outline"
                 size="icon"
                 :disabled="!!operation"
                 @click="load"
             >
-                <RefreshCw
+                <z-icon
+                    name="RefreshCw"
                     class="size-4"
                     :class="{ 'animate-spin': loading }"
                 />
-            </Button>
+            </z-btn>
 
-            <AlertButton
+            <z-alert
                 :loading="operation === 'up'"
                 :disabled="!!operation"
-                :description="$t('This will run one migration step up')"
-                variant="outline"
-                size="sm"
-                class="bg-green-500 text-white hover:bg-green-600 border-0"
-                @confirm="up"
+                :title="$t('Apply migration')"
+                :description="$t('This will apply the next pending migration to the database')"
+                :handler="() => migrate({ limit: 1 })"
             >
-                {{ $t('Up') }}
-            </AlertButton>
+                <z-btn
+                    variant="destructive"
+                    size="sm"
+                >
+                    {{ $t('up') }}
+                </z-btn>
+            </z-alert>
 
-            <AlertButton
-                :loading="operation === 'down'"
+            <z-alert
+                :loading="operation === 'up'"
                 :disabled="!!operation"
-                :description="$t('This will run one migration step down')"
-                variant="outline"
-                size="sm"
-                class="bg-red-500 text-white hover:bg-red-600 border-0"
-                @confirm="down"
+                :title="$t('Rollback')"
+                :description="$t('rollback one migration step down. This can potentially lead to data loss')"
+                :handler="() => rollback({ limit: 1 })"
             >
-                {{ $t('Down') }}
-            </AlertButton>
+                <z-btn
+                    variant="destructive"
+                    size="sm"
+                >
+                    {{ $t('down') }}
+                </z-btn>
+            </z-alert>
 
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <Button
                         variant="outline"
                         size="icon"
-                        :disabled="!!operation"
                     >
                         <EllipsisVertical class="size-4" />
                     </Button>
@@ -259,29 +234,19 @@ async function freshOne(migration: Migration) {
                     align="end"
                     class="w-48"
                 >
-                    <AlertButton
-                        :loading="operation === 'fresh'"
-                        :disabled="!!operation"
-                        :description="$t('This will drop all tables and recreate them. This can potentially lead to data loss')"
-                        variant="ghost"
-                        size="sm"
-                        class="w-full justify-start"
-                        @confirm="fresh"
-                    >
-                        {{ $t('Fresh') }}
-                    </AlertButton>
+                    <DropdownMenuGroup>
+                        <DropdownMenuItem @click="showAlert($t('Migrate all'), $t('This will run all pending migrations.'), () => migrate())">
+                            {{ $t('Migrate all') }}
+                        </DropdownMenuItem>
 
-                    <AlertButton
-                        :loading="operation === 'rollback'"
-                        :disabled="!!operation"
-                        :description="$t('This can potentially lead to data loss')"
-                        variant="ghost"
-                        size="sm"
-                        class="w-full justify-start"
-                        @confirm="rollback"
-                    >
-                        {{ $t('Rollback') }}
-                    </AlertButton>
+                        <DropdownMenuItem @click="showAlert($t('Fresh'), $t('This will drop all tables and recreate them. This can potentially lead to data loss'), () => fresh())">
+                            {{ $t('Fresh all') }}
+                        </DropdownMenuItem>
+
+                        <DropdownMenuItem @click="showAlert($t('Rollback'), $t('This will drop all tables. This can potentially lead to data loss'), () => rollback())">
+                            {{ $t('Rollback all') }}
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -300,44 +265,72 @@ async function freshOne(migration: Migration) {
 
         <template #row-actions="{ row }">
             <div class="flex justify-end">
-                <AlertButton
+                <z-alert
                     v-if="row.status === 'pending'"
-                    size="icon"
-                    variant="ghost"
-                    :tooltip="$t('Up')"
-                    :disabled="!!operation || !!loadingMigration"
-                    :loading="loadingMigration === row.name"
+                    :title="$t('Apply migration')"
                     :description="$t('This will apply this migration to the database')"
-                    @confirm="migrateOne(row)"
+                    :handler="() => migrate({
+                        name: row.name,
+                        source: row.source,
+                        limit: 1
+                    })"
                 >
-                    <ArrowUp class="size-4" />
-                </AlertButton>
+                    <z-btn
+                        size="icon"
+                        variant="ghost"
+                    >
+                        <z-icon
+                            name="ArrowUp"
+                            class="size-4"
+                        />
+                    </z-btn>
+                </z-alert>
 
-                <AlertButton
+
+                <z-alert
                     v-if="row.status === 'executed'"
                     size="icon"
                     variant="ghost"
-                    :tooltip="$t('Fresh')"
-                    :disabled="!!operation || !!loadingMigration"
-                    :loading="loadingMigration === row.name"
+                    :title="$t('Refresh')"
                     :description="$t('This will rollback and re-apply this migration. This can potentially lead to data loss')"
-                    @confirm="freshOne(row)"
+                    :handler="() => fresh({
+                        name: row.name, source: row.source,
+                        limit: 1
+                    })"
                 >
-                    <RefreshCw class="size-4" />
-                </AlertButton>
+                    <z-btn
+                        variant="ghost"
+                        size="icon"
+                    >
+                        <z-icon
+                            name="RefreshCw"
+                            class="size-4"
+                        />
+                    </z-btn>
+                </z-alert>
 
-                <AlertButton
+                <z-alert
                     v-if="row.status === 'executed'"
                     size="icon"
                     variant="ghost"
-                    :tooltip="$t('Down')"
-                    :disabled="!!operation || !!loadingMigration"
-                    :loading="loadingMigration === row.name"
+                    :title="$t('Rollback migration')"
                     :description="$t('This will rollback this migration. This can potentially lead to data loss')"
-                    @confirm="rollbackOne(row)"
+                    :handler="() => rollback({
+                        name: row.name,
+                        source: row.source,
+                        limit: 1
+                    })"
                 >
-                    <ArrowDown class="size-4" />
-                </AlertButton>
+                    <z-btn
+                        variant="ghost"
+                        size="icon"
+                    >
+                        <z-icon
+                            name="ArrowDown"
+                            class="size-4"
+                        />
+                    </z-btn>
+                </z-alert>
             </div>
         </template>
     </DataTable>

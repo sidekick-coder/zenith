@@ -1,25 +1,49 @@
-import type { HttpContext } from '@sidekick-coder/zenith-kit/server'
-import { validator, BaseException } from '@sidekick-coder/zenith-kit/shared'
+import type { HttpContext, MigrationEntity } from '@sidekick-coder/zenith-kit/server'
 import { migrator } from '@sidekick-coder/zenith-kit/server'
+import { orderBy } from 'lodash-es'
+import { validator } from '@sidekick-coder/zenith-kit/shared'
+
+export async function migrate(migrations: MigrationEntity[]) {
+    for await (const migration of migrations) {
+        const [error] = await $try(() => migrator.migrateUp(migration))
+
+        if (error) {
+            migrator.logger.error(`failed: ${migration.name}`, error)
+            throw error
+        }
+
+        if (migration.status === 'skipped') {
+            migrator.logger.warn(`skipped: ${migration.name}`)
+            continue
+        }
+
+        migrator.logger.info(`executed: ${migration.name}`)
+    }
+}
 
 export default async function ({ acl, body }: HttpContext) {
-    acl.authorize('migrate', 'Migration')
+    acl.authorize('migrate', 'Migration', body)
 
     const payload = validator.validate(body, v => v.object({
         name: v.optional(v.extras.url.array(v.string())),
         source: v.optional(v.string()),
-        steps: v.optional(v.pipe(v.number(), v.integer()), 1),
+        limit: v.optional(v.extras.number()),
     }))
 
-    const { steps, ...filters } = payload
+    let migrations = await migrator.list({
+        name: payload.name,
+        source: payload.source,
+    })
 
-    const results = await migrator.up(steps, filters)
+    migrations = migrations.filter(m => m.status === 'pending')
 
-    const failed = results.find(r => r.result === 'failed')
+    migrations = orderBy(migrations, ['executedAt', 'source', 'name'], ['asc', 'asc', 'asc'])
 
-    if (failed) {
-        throw new BaseException(failed.error?.message ?? 'Migration failed')
+    if (payload.limit) {
+        migrations = migrations.slice(0, payload.limit)
     }
 
-    return results
+    await migrate(migrations)
+
+    return { success: true, }
 }
