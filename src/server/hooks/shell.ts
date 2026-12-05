@@ -5,7 +5,7 @@ import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import logger from '@sidekick-coder/zenith-kit/server/facades/logger'
 
 export default class extends LifecycleHook {
-    public hook_aliases = ['shell'] 
+    public aliases = ['shell'] 
 
     public async register(): Promise<void> {
         const config = container.get<ConfigService>(ConfigService)

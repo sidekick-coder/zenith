@@ -8,7 +8,7 @@ import logger from '#server/facades/logger.facade.ts'
 
 export default class extends LifecycleHook {
     public order = 3
-    public hook_aliases = ['scheduler']
+    public aliases = ['scheduler']
 
     public async register(){
         const scheduler = new SchedulerService({

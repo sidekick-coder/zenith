@@ -1,16 +1,14 @@
 import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import DatabaseGateway from '@sidekick-coder/zenith-kit/server/gateways/DatabaseGateway'
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
-import config from '@sidekick-coder/zenith-kit/server/facades/config'
-import emmitter from '#server/facades/emmitter.facade.ts'
-import logger from '#server/facades/logger.facade.ts'
+import { config, emmitter, logger } from '@sidekick-coder/zenith-kit/server'
 import DatabaseService from '#server/services/DatabaseService.ts'
 
 export default class DatabaseLifecycleHook extends LifecycleHook {
     public order = 2
-    public hook_aliases = ['database', 'db']
+    public aliases = ['database', 'db']
 
-    public async onRegister(): Promise<void> {
+    public async register(): Promise<void> {
 
         const defaultConnection = config.get('database.default', 'memory')
         const connections = config.get('database.connections', {})
@@ -34,7 +32,7 @@ export default class DatabaseLifecycleHook extends LifecycleHook {
         }
     }
 
-    public async onLoad(): Promise<void> {
+    public async load(): Promise<void> {
 
         const service = container.get<DatabaseService>(DatabaseService)
 
@@ -45,7 +43,7 @@ export default class DatabaseLifecycleHook extends LifecycleHook {
         container.set(DatabaseGateway, container.get(DatabaseService))
     }
 
-    public async onShutdown(): Promise<void> {
+    public async shutdown(): Promise<void> {
         const db = container.get<DatabaseService>(DatabaseService)
 
         await db.destroy()

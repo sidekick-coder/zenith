@@ -9,7 +9,7 @@ import LoggerService from '#shared/services/logger.service.ts'
 const require = createRequire(import.meta.url)
 
 export default class DatabaseService extends DatabaseGateway<Database> {
-    public static __container_entry_key = 'DatabaseService'
+    public static __container_key = 'DatabaseService'
 
     public defaultConnection = 'memory'
     public connections: Record<string, any> = {}

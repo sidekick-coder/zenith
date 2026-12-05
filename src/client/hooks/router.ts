@@ -3,7 +3,7 @@ import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import { container, config, authGuard, guestGuard, setupGuard, auth, RouterService, emmitter } from '@sidekick-coder/zenith-kit/client'
 
 export default class extends LifecycleHook {
-    public hook_aliases = ['router']
+    public aliases = ['router']
     public order = 10
 
     public async register(): Promise<void> {

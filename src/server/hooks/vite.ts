@@ -12,7 +12,7 @@ import env from '#server/facades/env.facade.ts'
 
 export default class ViteLifecycleHook extends LifecycleHook {
     public order = 98
-    public hook_aliases = ['vite']
+    public aliases = ['vite']
 
     public async onRegister(): Promise<void> {
         const logger = container.get<LoggerService>(LoggerService)

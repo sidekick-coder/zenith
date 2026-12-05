@@ -10,7 +10,7 @@ import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleH
 
 export default class extends LifecycleHook {
     public order = 3
-    public hook_aliases = ['migrator']
+    public aliases = ['migrator']
 
     public async register(){
 

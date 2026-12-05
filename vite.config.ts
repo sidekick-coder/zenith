@@ -47,6 +47,7 @@ export default defineConfig(() => {
                 ignored: [
                     '**/dist',
                     '**/test-results',
+                    '**/tests',
                     '**/data',
                     '**/src/shared',
                     '**/src/server',

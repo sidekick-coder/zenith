@@ -6,7 +6,7 @@ import logger from '#server/facades/logger.facade.ts'
 import env from '#server/facades/env.facade.ts'
 
 export default class extends LifecycleHook {
-    public hook_aliases = ['encrypt']
+    public aliases = ['encrypt']
 
     public async register(): Promise<void> {
         const config = container.get<ConfigService>(ConfigService)

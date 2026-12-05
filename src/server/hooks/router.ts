@@ -11,7 +11,7 @@ import authorizationMiddleware from '#server/middlewares/authorization.middlewar
 
 export default class extends LifecycleHook {
     public order = 97
-    public hook_aliases = ['router']
+    public aliases = ['router']
 
     public async register(): Promise<void> {
         const router = new RouterService({

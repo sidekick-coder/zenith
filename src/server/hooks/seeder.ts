@@ -9,7 +9,7 @@ import db from '#server/facades/db.facade.ts'
 
 export default class extends LifecycleHook {
     public order = 3
-    public hook_aliases = ['seeder']
+    public aliases = ['seeder']
 
     public async register(){
         const seeder = new SeederService({

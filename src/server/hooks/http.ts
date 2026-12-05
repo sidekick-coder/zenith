@@ -10,7 +10,7 @@ import type { EventContract } from '@sidekick-coder/zenith-kit/server'
 
 export default class extends LifecycleHook {
     public order = 99
-    public hook_aliases = ['http']
+    public aliases = ['http']
 
     public async state(ctx: EventContract['page:request:start']): Promise<void> {
         ctx.setConfigValue('http', config.get('http', {}))
