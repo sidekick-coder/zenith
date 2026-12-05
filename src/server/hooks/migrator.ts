@@ -12,7 +12,7 @@ export default class extends LifecycleHook {
     public order = 3
     public aliases = ['migrator']
 
-    public async register(){
+    public async register() {
 
         const migrator = new MigratorService({
             logger: logger.child({ label: 'migrator' }),
@@ -29,15 +29,21 @@ export default class extends LifecycleHook {
         container.set(MigratorService, migrator)
 
         await emmitter.emitAndWait('migrator:registered', { migrator })
+
+        // await emmitter.on('database:loaded', () => migrator.load())
     }
 
     public async load(): Promise<void> {
+        const migrator = container.get<MigratorService>(MigratorService)
+
+        await migrator.load()
+
         if (!config.get('database.migrator.auto', false)) {
             emmitter.emit('migrator:skipped')
             return
         }
 
-        const migrator = container.get<MigratorService>(MigratorService)
+
 
         migrator.logger.info('running pending root migrations...')
 
@@ -52,7 +58,7 @@ export default class extends LifecycleHook {
             if (result.result === 'failed') {
                 migrator.logger.error(result.error.message, result.error)
                 continue
-            } 
+            }
 
             migrator.logger.info(`migrated "${result.filename}"`)
         }
