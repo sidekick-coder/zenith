@@ -38,7 +38,7 @@ export default class DatabaseLifecycleHook extends LifecycleHook {
 
         await service.load(service.defaultConnection || 'memory')
 
-        emmitter.emit('database:ready')
+        await emmitter.emitAndWait('database:ready')
 
         container.set(DatabaseGateway, container.get(DatabaseService))
     }
