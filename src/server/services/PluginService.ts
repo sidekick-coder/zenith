@@ -184,6 +184,16 @@ export default class PluginService extends BasePluginService {
         const plugins = await this.repository.findMany({ enabled: true })
 
         for await (const plugin of plugins) {
+            if (plugin.developmentMode && !env.development) {
+                this.logger.warn('plugin is in development mode but the server is not running in development mode, skipping...', {
+                    id: plugin.id,
+                    name: plugin.name,
+                    directory: plugin.directory,
+                    mode: plugin.developmentMode ? 'development' : 'production'
+                })
+                continue
+            }
+
             await this.loadPluginServerEntry(plugin)
             await this.loadPluginClientEntry(plugin)
         }

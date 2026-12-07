@@ -1,20 +1,8 @@
-import { container, config, MenuService, auth, emmitter } from '@sidekick-coder/zenith-kit/client'
+import { container, config, MenuService, emmitter } from '@sidekick-coder/zenith-kit/client'
 import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 
 export default class extends LifecycleHook {
     public menu: MenuService
-
-    public async addDashboards() {
-
-        // dashboard 
-        this.menu.add({
-            layout: 'admin',
-            label: $t('Dashboards'),
-            to: '/admin/dashboards',
-            icon: 'LayoutDashboard',
-            group: $t('dashboards')
-        })
-    }
 
     public async register(): Promise<void> {
         const menu = new MenuService()
@@ -22,10 +10,6 @@ export default class extends LifecycleHook {
         container.set(MenuService, menu)
 
         this.menu = menu
-
-        if (auth.user) {
-            await this.addDashboards()
-        }
 
         // auth
         menu.add({

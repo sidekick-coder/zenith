@@ -11,6 +11,8 @@ export default async function({ acl, query }: HttpContext) {
         source: v.optional(v.string()),
     }))
 
+    await migrator.load()
+
     const migrations = await migrator.list(payload)
 
     return migrations

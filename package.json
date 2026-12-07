@@ -12,7 +12,7 @@
   "scripts": {
     "start": "NODE_ENV=production node bin/server.js",
     "dev": "node bin/server.js",
-    "build:client": "node zenith build",
+    "build:client": "node bin/cli.js build",
     "build:server": "tsdown",
     "build": "npm-run-all build:client build:server",
     "lint": "eslint",
