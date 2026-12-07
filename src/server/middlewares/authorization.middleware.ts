@@ -19,24 +19,6 @@ export interface AuthorizePermissionPayload {
     conditions?: Record<string, any>
 }
 
-export class AuthorizePermission implements Middleware {
-    private permissions: AuthorizePermissionPayload[]
-
-    constructor(payload: AuthorizePermissionPayload | AuthorizePermissionPayload[]) {
-        this.permissions = Array.isArray(payload) ? payload : [payload]
-    }
-
-    public async handle(ctx: AuthorizationContext) {
-        for (const p of this.permissions) {
-            ctx.acl.authorize(
-                p.action,
-                p.resource,
-                p.conditions || {},
-            )
-        }
-    }
-}
-
 export class AuthorizationMiddleware implements Middleware {
     public async handle(ctx: AuthSilenceMiddlewareContext){
         const token = ctx.token

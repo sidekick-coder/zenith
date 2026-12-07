@@ -9,7 +9,7 @@ import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
 import ViteService from './ViteService.ts'
 import El from '#server/entities/el.entity.ts'
 import emmitter from '#server/facades/emmitter.facade.ts'
-import type { EntryNodeRenderFunction } from '#shared/contracts/EntryNodeRenderContract.ts'
+import type EntryNode from '#client/entry-node.ts'
 
 export interface ViteServiceOptions {
     debug?: boolean
@@ -18,7 +18,7 @@ export interface ViteServiceOptions {
 
 export default class ViteDevelopmentService extends ViteService {
     public server: ViteDevServer
-    public renderFn: EntryNodeRenderFunction | null = null
+    public renderFn: typeof EntryNode | null = null
 
     public async loadRenderFn() {
         if (!this.server) {

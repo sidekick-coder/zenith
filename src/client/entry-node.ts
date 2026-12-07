@@ -1,15 +1,28 @@
 import { renderToString } from 'vue/server-renderer'
 import { createHead } from '@unhead/vue/server'
 import type { ResolvableHead } from '@unhead/vue'
-import { CookieMapEntity } from '@sidekick-coder/zenith-kit/shared'
+import { CookieMapEntity, LoggerService } from '@sidekick-coder/zenith-kit/shared'
 import { container, FetchService, FetchNodeService } from '@sidekick-coder/zenith-kit/client'
 import { createApp } from './app.ts'
-import type { EntryNodeRenderContract, EntryNodeRenderResult } from '#shared/contracts/EntryNodeRenderContract.ts'
 
-export default async function(ctx: EntryNodeRenderContract): Promise<EntryNodeRenderResult> {
+interface Context {
+    url: string;
+    config: Record<string, any>;
+    container: Record<string, any>;
+    cookies: Record<string, string>;
+    state: Record<string, any>;
+    logger: LoggerService;
+    head: any;
+    serverRouter: any
+    [key: string]: any
+}
+
+export default async function(ctx: Context) {
     container.clear()
 
-    container.set(FetchService, new FetchNodeService())
+    const fetcher = new FetchNodeService()
+
+    container.set(FetchService, fetcher)
     container.set('RouterService', ctx.serverRouter)
     container.set('state', ctx.state || {})
     container.set('cookies', ctx.cookies)
@@ -38,16 +51,6 @@ export default async function(ctx: EntryNodeRenderContract): Promise<EntryNodeRe
             lang: lang,
             class: darkMode ? 'dark' : ''
         },
-        // style: [
-        //     {
-        //         innerHTML: css,
-        //         id: 'admin'
-        //     },
-        //     {
-        //         innerHTML: kitCss,
-        //         id: 'zenith-kit'
-        //     }
-        // ]
     })
 
 
