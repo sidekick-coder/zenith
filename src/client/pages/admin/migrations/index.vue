@@ -24,7 +24,7 @@ interface Migration {
     name: string
     source: string
     filename: string
-    status: 'executed' | 'pending'
+    status: 'executed' | 'pending' | 'skipped'
     executedAt: string | null
 }
 
@@ -85,7 +85,7 @@ async function load() {
 
     let items = Array.isArray(data) ? (data as Migration[]) : []
 
-    items = orderBy(items, ['executedAt', 'source', 'name'], ['desc', 'desc', 'desc'])
+    items = orderBy(items, ['executedAt'], ['desc'])
 
     migrations.value = items
 
@@ -256,10 +256,11 @@ onMounted(load)
         :rows="migrations"
         :columns="columns"
         :loading="loading"
+        hide-pagination
     >
         <template #row-status="{ row }">
             <Badge :variant="row.status === 'executed' ? 'default' : 'secondary'">
-                {{ row.status === 'executed' ? $t('Executed') : $t('Pending') }}
+                {{ row.status }}
             </Badge>
         </template>
 
@@ -286,51 +287,50 @@ onMounted(load)
                     </z-btn>
                 </z-alert>
 
-
-                <z-alert
-                    v-if="row.status === 'executed'"
-                    size="icon"
-                    variant="ghost"
-                    :title="$t('Refresh')"
-                    :description="$t('This will rollback and re-apply this migration. This can potentially lead to data loss')"
-                    :handler="() => fresh({
-                        name: row.name, source: row.source,
-                        limit: 1
-                    })"
-                >
-                    <z-btn
-                        variant="ghost"
+                <template v-if="row.status === 'executed' || row.status === 'skipped'">
+                    <z-alert
                         size="icon"
-                    >
-                        <z-icon
-                            name="RefreshCw"
-                            class="size-4"
-                        />
-                    </z-btn>
-                </z-alert>
-
-                <z-alert
-                    v-if="row.status === 'executed'"
-                    size="icon"
-                    variant="ghost"
-                    :title="$t('Rollback migration')"
-                    :description="$t('This will rollback this migration. This can potentially lead to data loss')"
-                    :handler="() => rollback({
-                        name: row.name,
-                        source: row.source,
-                        limit: 1
-                    })"
-                >
-                    <z-btn
                         variant="ghost"
-                        size="icon"
+                        :title="$t('Refresh')"
+                        :description="$t('This will rollback and re-apply this migration. This can potentially lead to data loss')"
+                        :handler="() => fresh({
+                            name: row.name, source: row.source,
+                            limit: 1
+                        })"
                     >
-                        <z-icon
-                            name="ArrowDown"
-                            class="size-4"
-                        />
-                    </z-btn>
-                </z-alert>
+                        <z-btn
+                            variant="ghost"
+                            size="icon"
+                        >
+                            <z-icon
+                                name="RefreshCw"
+                                class="size-4"
+                            />
+                        </z-btn>
+                    </z-alert>
+
+                    <z-alert
+                        size="icon"
+                        variant="ghost"
+                        :title="$t('Rollback migration')"
+                        :description="$t('This will rollback this migration. This can potentially lead to data loss')"
+                        :handler="() => rollback({
+                            name: row.name,
+                            source: row.source,
+                            limit: 1
+                        })"
+                    >
+                        <z-btn
+                            variant="ghost"
+                            size="icon"
+                        >
+                            <z-icon
+                                name="ArrowDown"
+                                class="size-4"
+                            />
+                        </z-btn>
+                    </z-alert>
+                </template>
             </div>
         </template>
     </DataTable>
