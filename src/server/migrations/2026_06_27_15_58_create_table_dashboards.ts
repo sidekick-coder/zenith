@@ -1,18 +1,21 @@
-import { Kysely } from 'kysely'
+import { defineMigration } from '@sidekick-coder/zenith-kit/server'
 
 const table = 'dashboards'
 
-export async function up(db: Kysely<any>): Promise<void> {
-    await db.schema.createTable(table)
-        .addIdColumn()
-        .addColumn('name', 'varchar', (col) => col.notNull())
-        .addColumn('description', 'text')
-        .addTimestampColumns()
-        .addSoftDeleteColumn()
-        .execute()
-}
+export default defineMigration({
+    skip: true,
+    async up(db) {
+        await db.schema.createTable(table)
+            .addIdColumn()
+            .addColumn('name', 'varchar', (col) => col.notNull())
+            .addColumn('description', 'text')
+            .addTimestampColumns()
+            .addSoftDeleteColumn()
+            .execute()
 
-export async function down(db: Kysely<any>): Promise<void> {
-    await db.schema.dropTable(table).execute()
-}
+    },
+    async down(db) {
+        await db.schema.dropTable(table).execute()
+    }
+})
 
