@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
+import { toast } from '@sidekick-coder/zenith-kit/client'
 import { $fetch } from '#client/utils/fetcher.ts'
 import { $file } from '#client/utils/file.ts'
 import Button from '#client/components/Button.vue'
@@ -111,6 +112,8 @@ async function executeFromFile(file: File) {
 }
 
 async function execute() {
+    return toast.error('File upload was moved to files plugin')
+
     const file = await $file.pick({
         multiple: props.multiple,
         accept: props.mimetypes,

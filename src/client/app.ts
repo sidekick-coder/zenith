@@ -1,5 +1,5 @@
-import { container, LifecycleService, RouterService } from '@sidekick-coder/zenith-kit/client'
-import { ConfigService, EmmitterService, LoggerService, TranslatorService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
+import { container, LifecycleService, EmmitterService, RouterService } from '@sidekick-coder/zenith-kit/client'
+import { ConfigService,  LoggerService, TranslatorService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
 import type { App } from 'vue'
 import { createTranslatorService } from './translator.ts'
 import PluginService from './services/PluginService.ts'

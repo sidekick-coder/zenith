@@ -5,13 +5,9 @@ import * as url from './url.validator.ts'
 import * as role from './role.validator.ts'
 import * as user from './user.validator.ts'
 import * as userMeta from './userMeta.validator.ts'
-import * as fileMeta from './fileMeta.validator.ts'
 import * as connection from './connection.validator.ts'
 import * as modules from './modules.validator.ts'
-import * as pwa from './pwa.validator.ts'
-import * as fileUploadSession from './fileUploadSession.validator.ts'
 import * as metadata from './metadata.validator.ts'
-import * as file from './file.validator.ts'
 import * as translator from './translator.validator.ts'
 import * as date from './date.validator.ts'
 import * as emailTemplate from './emailTemplate.validator.ts'
@@ -28,12 +24,8 @@ const schemas = {
     role,
     user,
     userMeta,
-    fileMeta,
-    fileUploadSession,
     connection,
     modules,
-    pwa,
-    file,
     translator,
     date,
     emailTemplate,

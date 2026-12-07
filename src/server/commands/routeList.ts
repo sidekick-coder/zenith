@@ -6,8 +6,8 @@ const command = new CliCommand('route:list')
     .helpGroup('router')
     .need('router', 'modules', 'plugins')
     .option('--json', 'Output in JSON format')
-    .option('--module,-m <module>', 'Filter by module name')
-    .option('--sort-by <field>', 'Sort by field (module, path, method)')
+    .option('--source,-m <source>', 'Filter by source name')
+    .option('--sort-by <field>', 'Sort by field (source, path, method)')
     .option('--sort-desc <desc>', 'Sort in descending order')
     .action(async (options: any) => {
         let routes: any[] = router.list()
@@ -15,15 +15,15 @@ const command = new CliCommand('route:list')
         routes = routes.map(r => ({
             method: r.method,
             path: r.path,
-            module: r.metadata?.module || 'unknown',
+            source: r.metadata?.source || r.metadata?.module || 'unknown',
             metadata: r.metadata,
         }))
 
-        let sortBy: string[] = ['module']
+        let sortBy: string[] = ['source']
         let sortDesc: ('asc'|'desc')[] = ['desc']
 
-        if (options.module) {
-            routes = routes.filter(r => r.metadata?.module === options.module)
+        if (options.source) {
+            routes = routes.filter(r => r.metadata?.source === options.source)
         }
 
 
@@ -59,10 +59,10 @@ const command = new CliCommand('route:list')
             },
         ]
 
-        if (!options.module) {
+        if (!options.source) {
             columns.unshift({
-                label: 'Module',
-                value: row => row.metadata?.module || 'unknown',
+                label: 'Source',
+                value: 'source',
                 width: 15,
             })
         }

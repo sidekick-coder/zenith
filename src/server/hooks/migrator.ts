@@ -43,8 +43,6 @@ export default class extends LifecycleHook {
             return
         }
 
-
-
         migrator.logger.info('running pending root migrations...')
 
         const results = await migrator.latest({ source: 'root', })

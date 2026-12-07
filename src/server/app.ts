@@ -8,7 +8,6 @@ import ConfigService from '@sidekick-coder/zenith-kit/shared/services/ConfigServ
 import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server/utils/basePath'
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
 
-import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import PluginService from '#server/services/PluginService.ts'
 import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
 

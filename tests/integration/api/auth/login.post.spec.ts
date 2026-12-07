@@ -11,13 +11,13 @@ describe('POST /api/auth/login', () => {
     })
 
     it('should throw an error if already logged in', async () => {
-        const user = await createUser()
+        const user = await createUser({ password: 'test-password', })
 
         await api.loginByUser(user)
 
         const response = await api.post('/api/auth/login', {
             uuid: user.email,
-            password: user.password,
+            password: 'test-password',
         })
 
         expect(response.body).toMatchObject({

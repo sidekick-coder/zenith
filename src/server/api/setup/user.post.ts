@@ -1,5 +1,4 @@
-import fs from 'fs'
-import { config, defineHandler, database, UserRepository, dataPath } from '@sidekick-coder/zenith-kit/server'
+import { config, defineHandler, database, UserRepository } from '@sidekick-coder/zenith-kit/server'
 import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import { createUserPermission } from '#server/queries/createUserPermission.ts'
 import { generateKey } from '#server/utils/generateKey.ts'
@@ -29,19 +28,6 @@ export default defineHandler(async ({ body }) => {
         action: 'manage',
         subject: 'all'
     })
-
-    config.set('drive', {
-        default: 'uploads',
-        disks: {
-            uploads: {
-                name: 'Uploads',
-                type: 'fs',
-                config: { directory:  '${{ data_path }}/uploads' }
-            }
-        }
-    })
-
-    fs.promises.mkdir(dataPath('uploads'), { recursive: true })
 
     config.set('app.key', generateKey(32))
     config.set('setup.need_users', false, 'runtime')

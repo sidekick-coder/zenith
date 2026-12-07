@@ -20,10 +20,6 @@ export default class extends LifecycleHook {
                     rel: 'icon',
                     href: '/api/favicon'
                 },
-                {
-                    rel: 'manifest',
-                    href: '/api/pwa.json'
-                },
             ],
         })
 

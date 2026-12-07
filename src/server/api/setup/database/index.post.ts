@@ -1,8 +1,10 @@
-import { config, dataPath, defineHandler, env, logger, migrator } from '@sidekick-coder/zenith-kit/server'
+import { config, dataPath, defineHandler, env, migrator } from '@sidekick-coder/zenith-kit/server'
 import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import db from '#server/facades/db.facade.ts'
 
 async function migrate(){
+    await migrator.load()
+
     const migrations = await migrator.list({ source: 'root' })
 
     for (const migration of migrations) {
@@ -12,7 +14,7 @@ async function migrate(){
             throw error
         }
 
-        logger.info(`migrated ${migration.status} "${migration.filename}"`)
+        migrator.logger.info(`[${migration.status}] ${migration.source}: ${migration.name}`)
     }
 }
 

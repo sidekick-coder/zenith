@@ -3,10 +3,7 @@ import { defineHandler } from '@sidekick-coder/zenith-kit/server'
 import { auth } from '@sidekick-coder/zenith-kit/server'
 import validator from '#shared/services/validator.service.ts'
 
-export default defineHandler(async ({ body, cookie }) => {
-    const token = cookie.get('Authorization')
-    const user = await auth.authenticate(token)
-
+export default defineHandler(async ({ body, cookie, user }) => {
     if (user) {
         throw new BaseException('Already logged in', 403)
     }

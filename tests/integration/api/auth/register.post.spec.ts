@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { http } from '@sidekick-coder/zenith-kit/server'
 import { HttpTesterService } from '@sidekick-coder/zenith-kit/test'
 import { config } from '@sidekick-coder/zenith-kit/server'
-import nodemailer from 'nodemailer'
-import mailer from '#server/facades/mailer.facade.ts'
+// import nodemailer from 'nodemailer'
+// import mailer from '#server/facades/mailer.facade.ts'
 import { makeUser, createUser } from '#tests/utils/users.ts'
 
 describe('POST /api/auth/register', () => {

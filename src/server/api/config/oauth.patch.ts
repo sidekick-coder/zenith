@@ -1,6 +1,5 @@
 import { defineAuthHandler, config } from '@sidekick-coder/zenith-kit/server'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
-import File from '#server/entities/file.entity.ts'
 
 export default defineAuthHandler(async ({ acl, body }) => {
     acl.authorize('update', 'Config', { key: 'oauth' })
@@ -14,15 +13,6 @@ export default defineAuthHandler(async ({ acl, body }) => {
     const auth: any = {
         ...config.get('oauth', {}),
         ...payload,
-    }
-
-    if (auth.image_id) {
-        const file = await File.findOrFail(auth.image_id)
-
-        await file.loadUrl()
-
-        auth.image_drive = file.drive || null
-        auth.image_url = file.url
     }
 
     config.set('oauth', auth)

@@ -122,14 +122,6 @@ export default class extends LifecycleHook {
         })
 
         menu.add({
-            group: $t('pwa'),
-            label: $t('Config'),
-            icon: 'Tablet',
-            layout: 'admin',
-            to: '/admin/settings/site/pwa'
-        })
-
-        menu.add({
             group: $t('localization'),
             label: $t('Config'),
             layout: 'admin',
