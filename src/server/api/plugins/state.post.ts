@@ -1,13 +1,12 @@
-import * as v from 'valibot'
 import { pluginService } from '@sidekick-coder/zenith-kit/server'
+import { validator } from '@sidekick-coder/zenith-kit/shared'
 import type { HttpContext } from '#server/contracts/httpContext.contract.ts'
-import validator from '#shared/services/validator.service.ts'
 import server from '#server/facades/server.facade.ts'
 
 export default async function({ acl, body }: HttpContext) {
     acl.authorize('update', 'Plugin')
 
-    const states = validator.validate(body, v.array(v.object({
+    const states = validator.validate(body, v => v.extras.array(v.object({
         id: v.string(),
         enable: v.boolean(),
     })))
@@ -17,9 +16,10 @@ export default async function({ acl, body }: HttpContext) {
 
         if (state.enable) {
             plugin.enable()
-        } else {
-            plugin.disable()
+            continue
         }
+
+        plugin.disable()
     }
 
     setTimeout(() => server.reload(), 1000)

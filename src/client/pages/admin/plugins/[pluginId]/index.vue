@@ -2,6 +2,8 @@
 import { ref, computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useRouteQuery } from '@sidekick-coder/zenith-kit/components'
+import { fetcher, waitForServer } from '@sidekick-coder/zenith-kit/client'
+import { CardFooter, ZBtn, ZAlert } from '@sidekick-coder/zenith-kit/components'
 import PageTitle from '#client/components/PageTitle.vue'
 import PageSubtitle from '#client/components/PageSubtitle.vue'
 import { Card, CardContent } from '#client/components/ui/card/index.ts'
@@ -60,13 +62,25 @@ async function load() {
     loading.value = false
 }
 
+async function toggle() {
+    const [error] = await fetcher.try('/api/plugins/state', {
+        method: 'POST',
+        data: {
+            id: item.value.id,
+            enable: !item.value.enabled
+        },
+    })
+
+    if (error) return
+
+    waitForServer({ redirectTo: window.location.href, })
+}
 onMounted(load)
 </script>
 
 <template>
     <div
-        v-if="
-            loading"
+        v-if="loading"
         class="flex flex-col space-y-3"
     >
         <Skeleton class="h-[125px] w-full rounded-xl" />
@@ -115,6 +129,16 @@ onMounted(load)
                         :readonly="true"
                     />
                 </CardContent>
+                <CardFooter class="flex justify-end">
+                    <z-alert
+                        :description="$t('This action will restart the server and may take a while.')"
+                        :handler="toggle"
+                    >
+                        <z-btn :variant="item.enabled ? 'destructive' : 'default'">
+                            {{ item.enabled ? $t('Disable') : $t('Enable') }}
+                        </z-btn>
+                    </z-alert>
+                </CardFooter>
             </Card>
         </div>
 
