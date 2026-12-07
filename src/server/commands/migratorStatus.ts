@@ -47,7 +47,7 @@ command
     .action(async (options: any) => {
         let items: any = await migrator.list(options)
 
-        items = orderBy(items, ['status', 'source', 'name'], ['asc', 'desc', 'asc'])
+        items = orderBy(items, 'executedAt', 'asc')
 
         status(items)
     })
