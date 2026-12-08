@@ -11,21 +11,21 @@ export default class extends LifecycleHook {
     public order = 3
 
     public async register(): Promise<void> {
-        const logger = container.get<LoggerService>(LoggerService)
-
-        const service = new TranslatorService({
-            debug: config.getOne(['translator.debug', 'app.debug'], false),
-            logger: logger.child({ label: 'translator' })
-        })
-
-        service.discover()
-
-        globalThis.$t = service.t.bind(service)
-        globalThis.$dt = service.datetime.bind(service)
-        globalThis.$d = service.date.bind(service)
-        globalThis.$translator = service
-
-        container.set(TranslatorService, service)
+        // const logger = container.get<LoggerService>(LoggerService)
+        //
+        // const service = new TranslatorService({
+        //     debug: config.getOne(['translator.debug', 'app.debug'], false),
+        //     logger: logger.child({ label: 'translator' })
+        // })
+        //
+        // service.discover()
+        //
+        // globalThis.$t = service.t.bind(service)
+        // globalThis.$dt = service.datetime.bind(service)
+        // globalThis.$d = service.date.bind(service)
+        // globalThis.$translator = service
+        //
+        // container.set(TranslatorService, service)
     }
 
     public async onPageRequest(ctx: PageRequestContextEntity): Promise<void> {
@@ -48,11 +48,11 @@ export default class extends LifecycleHook {
 
 
     public async load(): Promise<void> {
-        const service = container.get<TranslatorService>(TranslatorService)
-        const defaultLocale = config.get('translator.default_locale', 'en-US')
-
-        await service.load(defaultLocale)
-
-        emmitter.on('page:request:start', ctx => this.onPageRequest(ctx))
+        // const service = container.get<TranslatorService>(TranslatorService)
+        // const defaultLocale = config.get('translator.default_locale', 'en-US')
+        //
+        // await service.load(defaultLocale)
+        //
+        // emmitter.on('page:request:start', ctx => this.onPageRequest(ctx))
     }
 }

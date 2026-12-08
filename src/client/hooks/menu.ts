@@ -53,23 +53,6 @@ export default class extends LifecycleHook {
             to: '/admin/config/auth'
         })
 
-        // storage
-        // menu.add({
-        //     layout: 'admin',
-        //     label: $t('Drives'),
-        //     to: '/admin/drives',
-        //     icon: 'Folder',
-        //     group: $t('old-storage')
-        // })
-        //
-        // menu.add({
-        //     layout: 'admin',
-        //     label: $t('Files'),
-        //     to: '/admin/files',
-        //     icon: 'File',
-        //     group: $t('old-storage')
-        // })
-
         // database 
         menu.add({
             layout: 'admin',
@@ -106,7 +89,7 @@ export default class extends LifecycleHook {
         })
 
         menu.add({
-            group: $t('localization'),
+            group: $t('old-localization'),
             label: $t('Config'),
             layout: 'admin',
             to: '/admin/translator/general'

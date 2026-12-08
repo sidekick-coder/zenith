@@ -23,7 +23,7 @@ export default class AppLifecycleHook extends LifecycleHook {
         app.config.globalProperties.$t = $t
         app.config.globalProperties.$dt = $dt
         app.config.globalProperties.$d = $d
-        app.config.globalProperties.$translator = $translator
+        // app.config.globalProperties.$translator = $translator
     }
 
     public async onShutdown(): Promise<void> {

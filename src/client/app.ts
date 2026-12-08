@@ -1,10 +1,9 @@
 import { container, LifecycleService, EmmitterService, RouterService } from '@sidekick-coder/zenith-kit/client'
-import { ConfigService,  LoggerService, TranslatorService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService, LoggerService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
 import type { App } from 'vue'
-import { createTranslatorService } from './translator.ts'
 import PluginService from './services/PluginService.ts'
+import { defineGlobals } from '#shared/utils/defineGlobals.ts'
 
-globalThis.$try = tryCatch
 
 interface AppOptions {
     logger: LoggerService
@@ -12,8 +11,11 @@ interface AppOptions {
     containerEntries: Record<string, any>
 }
 
+
 export async function createApp(options: AppOptions) {
     const logger = options.logger || new LoggerService()
+
+    defineGlobals(container, logger)
 
     const config = new ConfigService()
 
@@ -33,18 +35,18 @@ export async function createApp(options: AppOptions) {
         logger: logger.child({ label: 'emmitter' }),
     })
 
-    const translator = createTranslatorService({
-        ...container.get<Record<string, any>>('state').translator,
-        debug: config.getOne(['translator.debug', 'app.debug', 'debug'], false),
-        logger: logger.child({ label: 'translator' }),
-    })
+    // const translator = createTranslatorService({
+    //     ...container.get<Record<string, any>>('state').translator,
+    //     debug: config.getOne(['translator.debug', 'app.debug', 'debug'], false),
+    //     logger: logger.child({ label: 'translator' }),
+    // })
 
     container
         .set(ConfigService, config)
         .set(LifecycleService, lifecycle)
         .set(LoggerService, logger)
         .set(EmmitterService, emmiter)
-        .set(TranslatorService, translator)
+    // .set(TranslatorService, translator)
 
     await PluginService.create()
         .setDebug(config.getOne(['plugins.debug', 'app.debug', 'debug'], false))

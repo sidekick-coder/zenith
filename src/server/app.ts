@@ -10,8 +10,8 @@ import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
 
 import PluginService from '#server/services/PluginService.ts'
 import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
+import { defineGlobals } from '#shared/utils/defineGlobals.ts'
 
-globalThis.$try = tryCatch
 
 process.on('unhandledRejection', (reason: any, promise) => {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason)
@@ -48,6 +48,8 @@ export async function createApp(options: AppOptions = {}) {
     }
 
     container.set(LoggerService, logger)
+
+    defineGlobals(container, logger)
 
     // config
     let config: ConfigService = options.config as ConfigService
