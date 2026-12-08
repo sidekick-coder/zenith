@@ -1,7 +1,7 @@
 // import winston from 'winston'
 // import chalk from 'chalk'
 import { createRequire } from 'module'
-import LoggerService from '@sidekick-coder/zenith-kit/shared/services/LoggerService'
+import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
 import type { Logger, LoggerOptions } from 'winston'
 
 const require = createRequire(import.meta.url)

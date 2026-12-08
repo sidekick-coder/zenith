@@ -38,14 +38,6 @@ export default class extends LifecycleHook {
 
 
         menu.add({
-            label: $t('Tokens'),
-            group: $t('tokens'),
-            layout: 'admin',
-            icon: 'Key',
-            to: '/admin/tokens'
-        })
-
-        menu.add({
             label: $t('Config'),
             group: $t('auth'),
             layout: 'admin',

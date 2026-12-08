@@ -1,6 +1,6 @@
 import {  UserEntity } from '@sidekick-coder/zenith-kit/shared'
 import type { Token } from '@sidekick-coder/zenith-kit/shared'
-import { userRepository, tokenRepository, config, auth } from '@sidekick-coder/zenith-kit/server'
+import { config, auth } from '@sidekick-coder/zenith-kit/server'
 import type { HttpContext, Middleware, } from '#server/contracts/router.contract.ts'
 
 export type AuthSilenceMiddlewareContext = {
@@ -37,7 +37,6 @@ export class AuthSilenceMiddleware implements Middleware {
             }
         }
 
-
         const user: UserEntity = await auth.authenticate(token)
 
         if (!user) {
@@ -47,11 +46,11 @@ export class AuthSilenceMiddleware implements Middleware {
             }
         }
 
-        const tokenRow = await tokenRepository.findByToken(token)
+        // const tokenRow = await tokenRepository.findByToken(token)
 
         return { 
             user,
-            token: tokenRow || undefined,
+            token: token,
         }
     }
 }

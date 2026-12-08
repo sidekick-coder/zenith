@@ -1,5 +1,6 @@
 import { tryCatch   } from '@sidekick-coder/zenith-kit/shared'
 import type { ContainerService, LoggerService } from '@sidekick-coder/zenith-kit/shared'
+import { format } from 'date-fns'
 
 export function defineGlobals(container: ContainerService, logger: LoggerService) {
 
@@ -41,7 +42,7 @@ export function defineGlobals(container: ContainerService, logger: LoggerService
             return service.date(date, opts)
         }
 
-        return new Date(date).toISOString()
+        return format(new Date(date), opts?.format || 'yyyy-MM-dd')
     }
 
     globalThis.$dt = (date: Date | string | number, opts?: any) => {
@@ -56,6 +57,6 @@ export function defineGlobals(container: ContainerService, logger: LoggerService
             return service.date(date, opts)
         }
 
-        return new Date(date).toISOString()
+        return format(new Date(date), opts?.format || 'yyyy-MM-dd HH:mm')
     }
 }
