@@ -1,4 +1,4 @@
-import type { ConfigService, ContainerService, TranslatorService } from '@sidekick-coder/zenith-kit/shared'
+import type { ConfigService, ContainerService } from '@sidekick-coder/zenith-kit/shared'
 import type { tryCatch } from '@sidekick-coder/zenith-kit/shared'
 
 // Works correctly
@@ -12,10 +12,9 @@ declare global {
     var config: ConfigService | undefined // only on dev
     var container: ContainerService | undefined // only on dev
 
-    var $t: TranslatorService['t']
-    var $dt: TranslatorService['datetime']
-    var $d: TranslatorService['date']
-    var $translator: TranslatorService
+    var $t: (key: string, args?: Record<string, any>) => string
+    var $dt: (date: Date | string | number, format?: string) => string
+    var $d: (date: Date | string | number, format?: string) => string
     var $try: tryCatch
 }
 

@@ -29,7 +29,7 @@ export function defineGlobals(container: ContainerService, logger: LoggerService
         return translation
     }
 
-    globalThis.$d = (date: Date | string | number, format: string = 'YYYY-MM-DD') => {
+    globalThis.$d = (date: Date | string | number, opts?: any) => {
         // logger.warn('global $d method is deprecated. use @sidekick-coder/zenith-plugin-localization instead.', {
         //     date,
         //     format
@@ -38,13 +38,13 @@ export function defineGlobals(container: ContainerService, logger: LoggerService
         if (container.has('LocalizationService')) {
             const service = container.get('LocalizationService') as any
 
-            return service.date(date, format)
+            return service.date(date, opts)
         }
 
         return new Date(date).toISOString()
     }
 
-    globalThis.$dt = (date: Date | string | number, format: string = 'YYYY-MM-DD HH:mm:ss') => {
+    globalThis.$dt = (date: Date | string | number, opts?: any) => {
         // logger.warn('global $dt method is deprecated. use @sidekick-coder/zenith-plugin-localization instead.', {
         //     date,
         //     format
@@ -53,7 +53,7 @@ export function defineGlobals(container: ContainerService, logger: LoggerService
         if (container.has('LocalizationService')) {
             const service = container.get('LocalizationService') as any
 
-            return service.datetime(date, format)
+            return service.date(date, opts)
         }
 
         return new Date(date).toISOString()

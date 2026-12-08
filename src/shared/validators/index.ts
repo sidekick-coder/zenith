@@ -6,11 +6,8 @@ import * as role from './role.validator.ts'
 import * as user from './user.validator.ts'
 import * as userMeta from './userMeta.validator.ts'
 import * as connection from './connection.validator.ts'
-import * as modules from './modules.validator.ts'
 import * as metadata from './metadata.validator.ts'
-import * as translator from './translator.validator.ts'
 import * as date from './date.validator.ts'
-import * as emailTemplate from './emailTemplate.validator.ts'
 import * as oauth from './oauth.validator.ts'
 
 const schemas = {
@@ -25,10 +22,7 @@ const schemas = {
     user,
     userMeta,
     connection,
-    modules,
-    translator,
     date,
-    emailTemplate,
     oauth
 }
 
