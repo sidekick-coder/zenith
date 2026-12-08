@@ -22,9 +22,11 @@ export default class extends LifecycleHook {
 
         const auth = container.get<AuthService>(AuthService)
 
-        const token = cookies.get('Authorization', '')
-            || request.headers['authorization'] as string
-            || ''
+        let token = cookies.get('Authorization', '')
+
+        if (!token && request.headers['authorization']) {
+            token = request.headers['authorization'] as string
+        }
 
         if (!token) {
             return

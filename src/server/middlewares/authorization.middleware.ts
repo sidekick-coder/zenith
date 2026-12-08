@@ -21,12 +21,11 @@ export interface AuthorizePermissionPayload {
 
 export class AuthorizationMiddleware implements Middleware {
     public async handle(ctx: AuthSilenceMiddlewareContext){
-        const token = ctx.token
         let currentPermissions: Permission[] = []
         const permissionContext = {} as Record<string, any>
 
         // if auth token load permissions for user
-        if (ctx.user && token?.type === 'auth') {
+        if (ctx.user) {
             const assignments = await permissionAssignmentRepository.findMany({
                 assignableId: String(ctx.user.id),
                 assignableType: 'user'
@@ -39,22 +38,6 @@ export class AuthorizationMiddleware implements Middleware {
                     id: ctx.user.id,
                     name: ctx.user.name,
                     email: ctx.user.email,
-                },
-            }
-        }
-
-        if (token && token.type === 'api') {
-            const assignments = await permissionAssignmentRepository.findMany({
-                assignableId: String(token.id),
-                assignableType: 'token'
-            })
-
-            currentPermissions = await permissionRepository.findMany({ id: assignments.map(a => a.permission_id) })
-
-            permissionContext.api = {
-                token: {
-                    id: token.id,
-                    name: token.name,
                 },
             }
         }
@@ -78,10 +61,6 @@ export class AuthorizationMiddleware implements Middleware {
         })
         
         return { acl }
-    }
-
-    public static create(payload: AuthorizePermissionPayload | AuthorizePermissionPayload[]) {
-        return new AuthorizePermission(payload)
     }
 }
 

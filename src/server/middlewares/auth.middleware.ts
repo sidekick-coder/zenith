@@ -1,4 +1,3 @@
-import type { Token } from '@sidekick-coder/zenith-kit/shared'
 import { UserEntity, BaseException } from '@sidekick-coder/zenith-kit/shared'
 import { config } from '@sidekick-coder/zenith-kit/server'
 import type { AuthSilenceMiddlewareContext } from './authSilence.middleware'
@@ -6,7 +5,6 @@ import type {  Middleware, } from '#server/contracts/router.contract.ts'
 
 export type AuthMiddlewareContext = {
     user: UserEntity
-    token: Token
 }
 
 export class AuthMiddleware implements Middleware {
@@ -15,20 +13,14 @@ export class AuthMiddleware implements Middleware {
         const authDisabled = config.get('auth.disabled', false)
 
         if (authDisabled) {
-            return { 
-                user: undefined as any,
-                token: undefined as any,
-            }
+            return { user: undefined as any, }
         }
 
-        if (!ctx.user || !ctx.token) {
+        if (!ctx.user) {
             throw new BaseException('Invalid authentication token', 401)
         }
 
-        return {
-            user: ctx.user!,
-            token: ctx.token!,
-        }
+        return { user: ctx.user!, }
     }
 }
 

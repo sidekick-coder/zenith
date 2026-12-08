@@ -89,13 +89,6 @@ export default class extends LifecycleHook {
         })
 
         menu.add({
-            group: $t('old-localization'),
-            label: $t('Config'),
-            layout: 'admin',
-            to: '/admin/translator/general'
-        })
-
-        menu.add({
             layout: 'admin',
             label: $t('Plugins'),
             to: '/admin/plugins',
