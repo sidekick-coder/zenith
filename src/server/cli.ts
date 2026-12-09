@@ -1,7 +1,9 @@
-import  CliService, { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
+import { styleText } from 'node:util'
+import CliService, { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
 import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server/utils/basePath'
 import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import emmitter from '@sidekick-coder/zenith-kit/server/facades/emmitter'
+import { Help } from 'commander'
 import { createApp } from './app.ts'
 import LoggerWinsonService from './services/LoggerWinsonService.ts'
 
@@ -53,8 +55,41 @@ async function onPostAction(command: CliService) {
 
 await cli.load()
 
+cli.configureHelp({
+    styleTitle: (str) => styleText('bold', str),
+    styleCommandText: (str) => styleText('cyan', str),
+    styleCommandDescription: (str) => styleText('magenta', str),
+    styleDescriptionText: (str) => styleText('italic', str),
+    styleOptionText: (str) => styleText('green', str),
+    styleArgumentText: (str) => styleText('yellow', str),
+    styleSubcommandText: (str) => styleText('blue', str),
+    formatHelp(cmd, helper) {
+        const group = cli.opts().helpGroup
+        const prefix = cli.opts().helpPrefix
+
+        if (group) {
+            const originalVisibleCommands = helper.visibleCommands.bind(helper)
+
+            helper.visibleCommands = (tc) => originalVisibleCommands(tc).filter(
+                (sub) => sub.helpGroup() === group
+            )
+        }
+
+        if (prefix) {
+            const originalVisibleCommands = helper.visibleCommands.bind(helper)
+            helper.visibleCommands = (tc) => originalVisibleCommands(tc).filter(
+                (sub) => sub.name().startsWith(prefix)
+            )
+        }
+
+        return Help.prototype.formatHelp.call(helper, cmd, helper)
+    }
+})
+
 cli
     .name('zenith')
+    .option('--help-group <helpGroup>', 'Filter commands by group')
+    .option('--help-prefix <helpPrefix>', 'Filter commands by prefix')
     .hook('preAction', (_thisCommand, actionCommand) => onPreAction(actionCommand as any))
     .hook('postAction', (_thisCommand, actionCommand) => onPostAction(actionCommand as any))
     .parse()
