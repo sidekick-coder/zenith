@@ -1,16 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
-import { auth, acl } from '@sidekick-coder/zenith-kit/client'
-import Button from '#client/components/Button.vue'
-import Icon from '#client/components/Icon.vue'
-
-const isLoggedIn = computed(() => auth.user)
-const canAccessDashboard = computed(() => acl.can('read', 'AdminDashboard'))
-
-async function handleLogout() {
-    await auth.logout({ redirect: '/auth/login' })
-}
+import Logo from '#client/components/Logo.vue'
 </script>
 
 <template>
@@ -27,23 +16,21 @@ async function handleLogout() {
             <div class="space-y-6 animate-in fade-in slide-in-from-top-4 duration-700">
                 <!-- Icon decoration -->
                 <div class="flex justify-center">
-                    <div class="p-4 rounded-full bg-primary/10 backdrop-blur-sm animate-[wiggle_3s_ease-in-out_infinite]">
-                        <Icon
-                            class="text-6xl text-primary"
-                            name="lucide:hand-heart"
-                        />
-                    </div>
+                    <Logo
+                        class="size-10"
+                        class-icon="size-6"
+                    />
                 </div>
                 
                 <div class="inline-block">
                     <h1 class="text-6xl md:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-r from-foreground via-primary to-foreground animate-in fade-in zoom-in duration-500">
-                        {{ $t('Welcome!') }}
+                        Zenith
                     </h1>
                     <div class="h-1 w-0 bg-gradient-to-r from-primary via-accent to-primary rounded-full animate-[expand_1s_ease-out_0.5s_forwards]" />
                 </div>
                 
                 <p class="text-xl text-muted-foreground animate-in fade-in slide-in-from-top-2 duration-700 delay-300 max-w-lg mx-auto">
-                    {{ $t('Your journey starts here. Explore, manage, and achieve more.') }}
+                    Welcome to Zenith, the ultimate engine to build apps
                 </p>
             </div>
 
@@ -58,54 +45,6 @@ async function handleLogout() {
                     class="w-3 h-3 rounded-full bg-primary animate-bounce"
                     style="animation-delay: 0.2s;"
                 />
-            </div>
-
-            <!-- Buttons with staggered animation -->
-            <div class="flex flex-wrap gap-3 justify-center animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700">
-                <div class="group transform transition-all duration-300 hover:scale-105 hover:-translate-y-1">
-                    <Button
-                        v-if="isLoggedIn"
-                        class="shadow-lg hover:shadow-xl transition-all duration-300"
-                        variant="destructive"
-                        @click="handleLogout"
-                    >
-                        <Icon
-                            class="mr-2"
-                            name="log-out"
-                        />
-                        {{ $t('Logout') }}
-                    </Button>
-                </div>
-                
-                <div class="group transform transition-all duration-300 hover:scale-105 hover:-translate-y-1">
-                    <Button
-                        v-if="!isLoggedIn"
-                        class="shadow-lg hover:shadow-xl transition-all duration-300"
-                        to="/auth/login"
-                    >
-                        <Icon
-                            class="mr-2"
-                            name="log-in"
-                        />
-                        {{ $t('Login') }}
-                    </Button>
-                </div>
-    
-                <div
-                    v-if="canAccessDashboard"
-                    class="group transform transition-all duration-300 hover:scale-105 hover:-translate-y-1"
-                >
-                    <Button
-                        class="shadow-lg hover:shadow-xl transition-all duration-300"
-                        to="/admin"
-                    >
-                        <Icon
-                            class="mr-2"
-                            name="layout-dashboard"
-                        />
-                        {{ $t('Dashboard') }}
-                    </Button>
-                </div>
             </div>
         </div>
     </div>
