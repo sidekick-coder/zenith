@@ -1,7 +1,8 @@
 import { register } from 'module'
-import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server'
+import { dataPath } from '@sidekick-coder/zenith-kit/server'
+import type { LoggerLevel } from '@sidekick-coder/zenith-kit/shared'
 import { createApp } from './app.ts'
-import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
+import LoggerService from './services/LoggerService.ts'
 
 register('../../loader.js', import.meta.url)
 
@@ -10,20 +11,21 @@ const isProd = process.env.NODE_ENV === 'production'
 
 const prettyLogger = isDev || process.env.ZENITH_LOG_PRETTY === 'true'
 
-const logger = LoggerWinsonService.create({
-    level: process.env.ZENITH_LOG_LEVEL || 'info',
-    transports: [
-        LoggerWinsonService.file(dataPath('logs/error.log'), 'error'),
-        LoggerWinsonService.file(dataPath('logs/app.log')),
-        prettyLogger ? LoggerWinsonService.console() : LoggerWinsonService.consoleJson(),
-    ]
-})
+const logger = new LoggerService()
+
+logger.setLevel((process.env.ZENITH_LOG_LEVEL || 'info') as LoggerLevel)
+    .addFileTransport(dataPath('logs/app-error.log'), 'error')
+    .addFileTransport(dataPath('logs/app.log'))
+
+if (prettyLogger) {
+    logger.addConsoleTransport()
+}
 
 if (isProd && prettyLogger) {
     logger.warn('Pretty logging is enabled in production.')
 }
 
-const { lifecycle, config } = await createApp({ logger })
+const { lifecycle } = await createApp({ logger })
 
 async function exit(code = 0) {
     process.exit(code)

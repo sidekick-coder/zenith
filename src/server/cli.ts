@@ -4,16 +4,16 @@ import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server/utils/ba
 import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import emmitter from '@sidekick-coder/zenith-kit/server/facades/emmitter'
 import { Help } from 'commander'
+import type { LoggerLevel } from '@sidekick-coder/zenith-kit/shared'
 import { createApp } from './app.ts'
-import LoggerWinsonService from './services/LoggerWinsonService.ts'
+import LoggerService from './services/LoggerService.ts'
 
-const logger = LoggerWinsonService.create({
-    level: process.env.ZENITH_LOG_LEVEL || 'info',
-    transports: [
-        LoggerWinsonService.file(dataPath('logs/error.log'), 'error'),
-        LoggerWinsonService.file(dataPath('logs/app.log')),
-    ]
-})
+const logger = new LoggerService()
+
+logger
+    .setLevel((process.env.ZENITH_LOG_LEVEL || 'info') as LoggerLevel)
+    .addFileTransport(dataPath('logs/cli-error.log'), 'error')
+    .addFileTransport(dataPath('logs/cli.log'))
 
 const { config, emmiter, lifecycle } = await createApp({ logger })
 
@@ -32,9 +32,9 @@ await emmiter.emitAndWait('cli:registered', { cli })
 async function onPreAction(command: CliCommand) {
 
     // enable logger console transport
-    logger.addTransport(LoggerWinsonService.console())
+    logger.addConsoleTransport()
 
-    container.set(LoggerWinsonService, logger)
+    container.set(LoggerService, logger)
 
     const include = Array.from(command.needs)
     const defaults = ['TrasnlatorLifecycleHook']

@@ -7,10 +7,10 @@ import {
     container,
 } from '@sidekick-coder/zenith-kit/server'
 
-import { LoggerService, ConfigService } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService  } from '@sidekick-coder/zenith-kit/shared'
 
 import PluginService from '#server/services/PluginService.ts'
-import LoggerWinsonService from '#server/services/LoggerWinsonService.ts'
+import LoggerService from '#server/services/LoggerService.ts'
 import { defineGlobals } from '#shared/utils/defineGlobals.ts'
 
 
@@ -38,14 +38,13 @@ export async function createApp(options: AppOptions = {}) {
     let logger: LoggerService = options.logger as LoggerService
 
     if (!options.logger) {
-        logger = LoggerWinsonService.create({
-            level: env.get('ZENITH_LOG_LEVEL', 'info'),
-            transports: [
-                LoggerWinsonService.console(),
-                LoggerWinsonService.file(dataPath('logs/error.log'), 'error'),
-                LoggerWinsonService.file(dataPath('logs/console.log')),
-            ]
-        })
+        logger = new LoggerService()
+
+        logger
+            .setLevel(env.get('ZENITH_LOG_LEVEL', 'info'))
+            .addConsoleTransport()
+            .addFileTransport(dataPath('logs/error.log'), 'error')
+            .addFileTransport(dataPath('logs/console.log'))
     }
 
     container.set(LoggerService, logger)

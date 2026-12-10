@@ -1,20 +1,22 @@
-// import winston from 'winston'
-// import chalk from 'chalk'
 import { createRequire } from 'module'
-import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
+import { LoggerService as BaseService } from '@sidekick-coder/zenith-kit/shared'
+import type { LoggerChildOptions } from '@sidekick-coder/zenith-kit/shared'
 import type { Logger, LoggerOptions } from 'winston'
+import winston from 'winston'
 
 const require = createRequire(import.meta.url)
 
-// const { format } = winston
+interface LoggerServiceOptions {
+    winstonLogger?: Logger
+}
 
-export default class LoggerWinsonService extends LoggerService {
+export default class LoggerService extends BaseService {
     private logger: Logger
 
-    constructor(logger: Logger) {
+    constructor(options?: LoggerServiceOptions) {
         super()
 
-        this.logger = logger
+        this.logger = options?.winstonLogger ||  winston.createLogger({ level: 'debug', })
     }
 
     public static print(
@@ -70,7 +72,7 @@ export default class LoggerWinsonService extends LoggerService {
                     continue
                 }
 
-                result += '\n' + LoggerWinsonService.print(value, indent + 2, seen)
+                result += '\n' + LoggerService.print(value, indent + 2, seen)
                 continue
             }
 
@@ -123,7 +125,7 @@ export default class LoggerWinsonService extends LoggerService {
         result += ` ${message}`
 
         if (Object.keys(rest).length > 0) {
-            result += '\n' + chalk.gray(LoggerWinsonService.print(rest).trim())
+            result += '\n' + chalk.gray(LoggerService.print(rest).trim())
         }
 
         if (stack) {
@@ -145,7 +147,7 @@ export default class LoggerWinsonService extends LoggerService {
         return new winston.transports.Console({
             format: format.combine(
                 format.timestamp({ format: 'HH:mm:ss' }),
-                format.printf(LoggerWinsonService.format)
+                format.printf(LoggerService.format)
             ),
         })
     }
@@ -174,10 +176,12 @@ export default class LoggerWinsonService extends LoggerService {
     public static create(options?: LoggerOptions) {
         const winston = require('winston')
 
-        return new LoggerWinsonService(winston.createLogger(options))
+        return new LoggerService(winston.createLogger(options))
     }
 
     public info(message: string, meta?: any): void {
+        if (!this.isEnabled('info')) return
+
         if (meta) {
             this.logger.info(message, meta)
             return
@@ -187,6 +191,8 @@ export default class LoggerWinsonService extends LoggerService {
     }
 
     public debug(message: string, meta?: any): void {
+        if (!this.isEnabled('debug')) return
+
         if (meta) {
             this.logger.debug(message, meta)
             return
@@ -196,6 +202,8 @@ export default class LoggerWinsonService extends LoggerService {
     }
 
     public warn(message: string, meta?: any): void {
+        if (!this.isEnabled('warn')) return
+
         if (meta) {
             this.logger.warn(message, meta)
             return
@@ -205,6 +213,8 @@ export default class LoggerWinsonService extends LoggerService {
     }
 
     public error(err: string | Error, meta?: any): void {
+        if (!this.isEnabled('error')) return
+
         if (typeof err !== 'string') {
             this.logger.error(err.message, {
                 ...err,
@@ -222,13 +232,43 @@ export default class LoggerWinsonService extends LoggerService {
         this.logger.error(err)
     }
 
-    public child(options: any): LoggerService {
-        const childLogger = this.logger.child(options)
+    public child(options: LoggerChildOptions): LoggerService {
+        const { level, label, meta, ...rest } = options
 
-        return new LoggerWinsonService(childLogger)
+        const logMeta: Record<string, any> = {}
+
+        if (label) {
+            logMeta.label = label
+        }
+
+        if (meta) {
+            Object.assign(logMeta, meta)
+        }
+
+        if (Object.keys(rest).length > 0) {
+            Object.assign(logMeta, rest)
+        }
+
+        const logger = new LoggerService({ winstonLogger: this.logger.child(logMeta), })
+
+        if (level) {
+            logger.setLevel(level)
+        }
+
+        return logger
     }
 
     public addTransport(transport: any): void {
         this.logger.add(transport)
+    }
+
+    public addConsoleTransport(): LoggerService {
+        this.addTransport(LoggerService.console())
+        return this
+    }
+
+    public addFileTransport(filename: string, level: string = 'info'): LoggerService {
+        this.addTransport(LoggerService.file(filename, level))
+        return this
     }
 }
