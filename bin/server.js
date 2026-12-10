@@ -15,7 +15,7 @@ logger.error = console.log
 logger.warn = console.log
 logger.debug = console.log
 logger.verbose = (...args) => {
-    // console.log( ...args)
+    console.log( ...args)
 }
 
 const env = EnvService
@@ -131,7 +131,7 @@ async function run() {
     const serverWatch = env.get('ZENITH_SERVER_WATCH', '')
     const nodeEnv = env.get('NODE_ENV')
 
-    const watchEntries = [
+    let watchEntries = [
         path.resolve(import.meta.dirname, '..', 'src', 'server'),
         path.resolve(import.meta.dirname, '..', 'src', 'shared'),
     ]
@@ -141,6 +141,8 @@ async function run() {
     envEntries = Array.isArray(envEntries) ? envEntries : envEntries.split(':')
 
     envEntries.map(e => watchEntries.push(e))
+
+    watchEntries = watchEntries.filter(e => e && e.trim().length > 0)
 
     if (nodeEnv === 'production' || !serverWatch || watchEntries.length === 0) {
         return
@@ -183,7 +185,10 @@ async function run() {
 
     watcher.on('ready', () => {
         logger.debug('watcher ready, watching for changes...')
-        logger.verbose('watching entries', { entries: watchEntries, })
+
+        for (const entry of watchEntries) {
+            logger.verbose(`watching: ${entry}`)
+        }
     })
 
 }

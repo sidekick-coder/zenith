@@ -1,7 +1,6 @@
 import type { Application } from 'express'
-import type { Request, Response } from 'express'
-import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
-import BaseException from '#server/exceptions/base.ts'
+import { LoggerService, NotImplemented } from '@sidekick-coder/zenith-kit/shared'
+import type { HttpContext, PageRequestContextEntity, ResposeClient } from '@sidekick-coder/zenith-kit/server'
 
 export interface ViteServiceOptions {
     debug?: boolean
@@ -22,16 +21,34 @@ export default class ViteService {
         }
     }
 
-    public async load(_app: Application) {
-        throw new BaseException('Not implemented yet')
+    public async load(app: Application) {
+        throw new NotImplemented({ app, })
     }
 
-    public async handle(_request: Request, _response: Response): Promise<any> {
-        throw new BaseException('Not implemented yet')
+    public async handle(context: HttpContext): Promise<any> {
+        throw new NotImplemented({ context, })
     }
 
     public async close() {
-        throw new BaseException('Not implemented yet')
+        throw new NotImplemented()
+    }
+
+    public mergeResponseClient(client: ResposeClient, page: PageRequestContextEntity) {
+        const { node, browser } = client.mount()
+
+        for (const [key, value] of node.state.entries()) {
+            page.setNodeState(key, value)
+        }
+
+        for (const [key, value] of browser.state.entries()) {
+            page.setBrowserState(key, value)
+        }
+
+        page.browserConfig.loadFromRecord(browser.config.toRecord())
+        page.nodeConfig.loadFromRecord(node.config.toRecord())
+        
+        page.browserContainer.loadFromRecord(browser.container.toRecord())
+        page.nodeContainer.loadFromRecord(node.container.toRecord())
     }
 }
 

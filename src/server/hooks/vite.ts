@@ -48,7 +48,7 @@ export default class ViteLifecycleHook extends LifecycleHook {
 
         await vite.load(app.app)
 
-        app.onUnhandlerRouted = async (req, res) => vite.handle(req, res)
+        app.onUnhandlerRouted = vite.handle.bind(vite)
     }
 
     public async shutdown(): Promise<void> {

@@ -15,8 +15,7 @@ const command = new CliCommand('route:list')
         routes = routes.map(r => ({
             method: r.method,
             path: r.path,
-            source: r.metadata?.source || r.metadata?.module || 'unknown',
-            metadata: r.metadata,
+            source: r.source,
         }))
 
         let sortBy: string[] = ['source']

@@ -2,10 +2,10 @@ import { stripVTControlCharacters } from 'util'
 import type { Application } from 'express'
 import type { ViteDevServer } from 'vite'
 import { createLogger, createServer as createViteServer } from 'vite'
-import type { Request, Response } from 'express'
 import { router, basePath, PageRequestContextEntity } from '@sidekick-coder/zenith-kit/server'
 import { LoggerService, BaseException } from '@sidekick-coder/zenith-kit/shared'
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
+import type { HttpContext } from '@sidekick-coder/zenith-kit/server'
 import ViteService from './ViteService.ts'
 import El from '#server/entities/el.entity.ts'
 import emmitter from '#server/facades/emmitter.facade.ts'
@@ -162,7 +162,9 @@ export default class ViteDevelopmentService extends ViteService {
         return result
     }
 
-    public async handle(request: Request, response: Response) {
+    public async handle(httpContext: HttpContext) {
+        const { request, response } = httpContext
+
         const url = request.originalUrl
 
         if (!this.renderFn) {
@@ -175,9 +177,11 @@ export default class ViteDevelopmentService extends ViteService {
 
         const ctx = new PageRequestContextEntity({
             url,
-            request,
-            response,
+            request: request as any,
+            response: response as any,
         })
+
+        this.mergeResponseClient(httpContext.client, ctx)
 
         await emmitter.emitAndWait('page:request:start', ctx)
 

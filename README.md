@@ -12,6 +12,7 @@ A plugin based Typescript engine to create apps.
 - bug: when enable plugin and plugin throws an error, the whole app crashes, maybe is better to just disable the plugin and log the error
 - bug: all routes are root when using route:listing
 - bug: when usign config var templates("${{ data_path }}"), in runtime the variable is not replaced, and also in forms it should the template not the value
+- bug: when plugin dont have a .git repo the app crashes
 
 - refactor: remove old mixins
 - refactor: remove unecessary entities
