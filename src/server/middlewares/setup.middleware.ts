@@ -10,7 +10,6 @@ export type SetupMiddlewareContext = MiddlewareHandleResult<[SetupMiddleware]>
 export class SetupMiddleware implements Middleware {
     public checked: boolean = false
     public async handle(ctx: HttpContext){
-
         const excludeExt = [
             '.js',
             '.css',

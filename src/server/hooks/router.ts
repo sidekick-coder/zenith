@@ -5,9 +5,7 @@ import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import RouterService from '@sidekick-coder/zenith-kit/server/services/RouterService'
 import { serverPath } from '@sidekick-coder/zenith-kit/server/utils/basePath'
 import logger from '@sidekick-coder/zenith-kit/server/facades/logger'
-import setupMiddleware from '#server/middlewares/setup.middleware.ts'
-import authSilenceMiddleware from '#server/middlewares/authSilence.middleware.ts'
-import authorizationMiddleware from '#server/middlewares/authorization.middleware.ts'
+import { lazy } from '@sidekick-coder/zenith-kit/shared'
 
 export default class extends LifecycleHook {
     public order = 97
@@ -23,13 +21,11 @@ export default class extends LifecycleHook {
 
         if (needSetup) {
             router.logger.warn('setup is required, setup middleware is enabled')
-            router.use(setupMiddleware, 'global')
+
+            router.use(lazy(() => import('#server/middlewares/setup.ts')))
         }
 
-        if (!needSetup) {
-            router.use(authSilenceMiddleware, 'global')
-            router.use(authorizationMiddleware, 'global')
-        }
+        router.use(lazy(() => import('#server/middlewares/legacy.ts')))
 
         container.set(RouterService, router)
 
@@ -39,7 +35,7 @@ export default class extends LifecycleHook {
     public async load(): Promise<void> {
         const router = container.get<RouterService>(RouterService)
 
-        await router.addSource({
+        router.addSource({
             id: 'root',
             directory: serverPath('api'),
             prefix: '/api',
@@ -47,12 +43,6 @@ export default class extends LifecycleHook {
 
         await emmitter.emitAndWait('router:loaded', { router })
 
-    }
-
-    public async boot(): Promise<void> {
-        const router = container.get<RouterService>(RouterService)
-
-        await router.load()
     }
 
     public async shutdown(): Promise<void> {

@@ -1,10 +1,11 @@
-import type { tryCatch } from '@sidekick-coder/zenith-kit/shared'
-import type TranslatorService from './services/translator.service.ts'
+export { } 
 
-// Works correctly
-export {}
-
-declare global {
-    var $t: TranslatorService['t']
-    var $try: typeof tryCatch
+declare module '@sidekick-coder/zenith-kit/server' {
+    interface MiddlewareContract {
+        authorize(payload: {
+            action: string
+            subject: string
+            conditions?: Record<string, any>
+        }): Promise<boolean>
+    }
 }
