@@ -20,22 +20,6 @@ export default class extends LifecycleHook {
             group: $t('users')
         })
 
-        menu.add({
-            layout: 'admin',
-            label: $t('Permissions'),
-            to: '/admin/permissions',
-            icon: 'Lock',
-            group: $t('old-authorization')
-        })
-
-        menu.add({
-            layout: 'admin',
-            label: $t('Roles'),
-            to: '/admin/roles',
-            icon: 'Shield',
-            group: $t('old-authorization')
-        })
-
         // database 
         menu.add({
             layout: 'admin',

@@ -1,22 +1,20 @@
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
-import database from '@sidekick-coder/zenith-kit/server/facades/database'
-import userRepository from '@sidekick-coder/zenith-kit/server/facades/userRepository'
-import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
-import config from '@sidekick-coder/zenith-kit/server/facades/config'
-import logger from '#server/facades/logger.facade.ts'
-import { createUserPermission } from '#server/queries/createUserPermission.ts'
-
-const PERMISSION_SHORTCUTS: Record<string, { action: string; subject: string }> = {
-    admin: {
-        action: 'manage',
-        subject: 'all'
-    },
-}
+// import database from '@sidekick-coder/zenith-kit/server/facades/database'
+// import userRepository from '@sidekick-coder/zenith-kit/server/facades/userRepository'
+// import { tryCatch } from '@sidekick-coder/zenith-kit/shared/utils/tryCatch'
+// import config from '@sidekick-coder/zenith-kit/server/facades/config'
+// import logger from '#server/facades/logger.facade.ts'
+// import { createUserPermission } from '#server/queries/createUserPermission.ts'
+//
+// const PERMISSION_SHORTCUTS: Record<string, { action: string; subject: string }> = {
+//     admin: {
+//         action: 'manage',
+//         subject: 'all'
+//     },
+// }
 
 export default class UsersLifecycleHook extends LifecycleHook {
     public order = 10
-
-    public logger = logger.child({ label: 'users' })
 
     public async checkUserCount(): Promise<void> {
         // const tables = await database.introspection.getTables()
