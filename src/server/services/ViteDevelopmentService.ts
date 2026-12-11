@@ -153,6 +153,10 @@ export default class ViteDevelopmentService extends ViteService {
 
         let result = html.toString()
 
+        // replace all <html-template> tags with <template> tags
+        result = result.replace(/<html-template/g, '<template').replace(/<\/html-template>/g, '</template>')
+
+
         const { transformHtmlTemplate } = await import('@unhead/vue/server')
 
         result = transformHtmlTemplate(rendered.head, result)

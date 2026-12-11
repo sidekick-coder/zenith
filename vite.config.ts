@@ -30,7 +30,7 @@ export default defineConfig(() => {
         root: import.meta.dirname,
         optimizeDeps: { exclude: ['vue', '@sidekick-coder/zenith-kit'], },
         plugins: [
-            vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('iconify-icon'), } } }),
+            vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('html-template'), } } }),
             tailwindcss(),
         ],
         define: {
