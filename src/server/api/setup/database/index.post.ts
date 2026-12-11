@@ -1,6 +1,7 @@
 import { config, dataPath, defineHandler, env, migrator } from '@sidekick-coder/zenith-kit/server'
 import { BaseException } from '@sidekick-coder/zenith-kit/shared'
 import db from '#server/facades/db.facade.ts'
+import server from '#server/facades/server.facade.ts'
 
 async function migrate(){
     await migrator.load()
@@ -65,7 +66,8 @@ export default defineHandler( async ({ body }) => {
 
     config.set('database', database)
 
-    config.set('setup.need_database', false, 'runtime')
+    // reload server 
+    setTimeout(() => server.reload(), 2000)
 
     return { status: 200, }
 })

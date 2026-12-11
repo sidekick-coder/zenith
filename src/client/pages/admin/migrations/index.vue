@@ -83,9 +83,23 @@ async function load() {
         return
     }
 
-    let items = Array.isArray(data) ? (data as Migration[]) : []
+    const items = Array.isArray(data) ? (data as Migration[]) : []
 
-    items = orderBy(items, ['executedAt'], ['desc'])
+    // put pending on top then sort by executedAt desc
+    items.sort((a, b) => {
+        if (a.status === 'pending' && b.status !== 'pending') return -1
+        if (a.status !== 'pending' && b.status === 'pending') return 1
+
+        const aDate = a.executedAt ? new Date(a.executedAt).getTime() : 0
+        const bDate = b.executedAt ? new Date(b.executedAt).getTime() : 0
+
+        if (aDate !== bDate) {
+            return bDate - aDate
+        }
+
+        return b.name.localeCompare(a.name)
+    })
+
 
     migrations.value = items
 
@@ -259,7 +273,19 @@ onMounted(load)
         hide-pagination
     >
         <template #row-status="{ row }">
-            <Badge :variant="row.status === 'executed' ? 'default' : 'secondary'">
+            <Badge v-if="row.status === 'executed'">
+                {{ row.status }}
+            </Badge>
+            <Badge
+                v-else-if="row.status === 'skipped'"
+                variant="outline"
+            >
+                {{ row.status }}
+            </Badge>
+            <Badge
+                v-else
+                variant="secondary"
+            >
                 {{ row.status }}
             </Badge>
         </template>

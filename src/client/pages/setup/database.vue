@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import {  validator } from '@sidekick-coder/zenith-kit/shared'
-import { fetcher, toast, useForm } from '@sidekick-coder/zenith-kit/client'
+import { fetcher, toast, useForm, waitForServer } from '@sidekick-coder/zenith-kit/client'
 import {
     Button,
     Card,
@@ -71,11 +71,11 @@ const onSubmit = handleSubmit(async (data) => {
         return
     }
 
-    await new Promise(resolve => setTimeout(resolve, 800))
-
     toast.success('Database setup completed successfully!')
 
-    window.location.href = '/'
+    await new Promise(resolve => setTimeout(resolve, 800))
+
+    waitForServer()
 })
 
 function loadDefaults() {
