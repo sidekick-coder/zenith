@@ -8,11 +8,12 @@ export default defineMiddleware((ctx) => {
                 method: ctx.method,
             })
 
-            return ctx.middleware('authorize', {
-                action,
-                subject,
-                conditions 
-            })
+            return ctx.middleware
+                .options({ required: false })('authorize', {
+                    action,
+                    subject,
+                    conditions
+                })
         }
     }
 

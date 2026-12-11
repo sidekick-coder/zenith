@@ -25,7 +25,7 @@ export default class extends LifecycleHook {
             label: $t('Permissions'),
             to: '/admin/permissions',
             icon: 'Lock',
-            group: $t('authorization')
+            group: $t('old-authorization')
         })
 
         menu.add({
@@ -33,16 +33,7 @@ export default class extends LifecycleHook {
             label: $t('Roles'),
             to: '/admin/roles',
             icon: 'Shield',
-            group: $t('authorization')
-        })
-
-
-        menu.add({
-            label: $t('Config'),
-            group: $t('auth'),
-            layout: 'admin',
-            icon: 'Settings',
-            to: '/admin/config/auth'
+            group: $t('old-authorization')
         })
 
         // database 

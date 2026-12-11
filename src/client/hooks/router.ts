@@ -1,6 +1,7 @@
 import type { App } from 'vue'
 import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
-import { container, config, authGuard, guestGuard, setupGuard, auth, RouterService, emmitter } from '@sidekick-coder/zenith-kit/client'
+import { container, config, RouterService, emmitter, guard } from '@sidekick-coder/zenith-kit/client'
+import setupGuard from '#client/guards/setup.ts'
 
 export default class extends LifecycleHook {
     public aliases = ['router']
@@ -31,14 +32,14 @@ export default class extends LifecycleHook {
             files: import.meta.glob<any>('../pages/admin/**/*.vue',),
             strip: ['pages'],
             layout: 'admin',
-            guards: auth.disabled === true ? [] : [authGuard],
+            guard: guard('auth:required') ,
         })
 
-        router.addSource({
-            files: import.meta.glob<any>('../pages/auth/**/*.vue',),
-            strip: ['pages'],
-            guards: [guestGuard],
-        })
+        // router.addSource({
+        //     files: import.meta.glob<any>('../pages/auth/**/*.vue',),
+        //     strip: ['pages'],
+        //     guards: [guestGuard],
+        // })
 
 
         router.addSource({

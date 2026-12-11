@@ -12,9 +12,9 @@ import {
     BreadcrumbList,
     BreadcrumbItem,
     BreadcrumbPage,
+    ZComponent
 } from '@sidekick-coder/zenith-kit/components'
 import AdminLayoutMenu from './AdminLayoutMenu.vue'
-import AdminLayoutUser from './AdminLayoutUser.vue'
 import Logo from '#client/components/Logo.vue'
 
 defineOptions({ inheritAttrs: false, })
@@ -96,7 +96,9 @@ defineProps({
                     </Breadcrumb>
                 </div>
 
-                <AdminLayoutUser />
+                <z-component area="AdminToolbar" />
+
+                <!-- <AdminLayoutUser /> -->
             </header>
             <div
                 :class="cn(

@@ -45,10 +45,7 @@ interface GroupedMenu {
 
 function load() {
     const result = [] as GroupedMenu[]
-    items.value = menu.list({
-        layout: 'admin',
-        allowed: true,
-    })
+    items.value = menu.list({ layout: 'admin', })
 
     for (const item of items.value) {
         const group = item.group || 'ungrouped'

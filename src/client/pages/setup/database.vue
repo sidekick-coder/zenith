@@ -75,7 +75,7 @@ const onSubmit = handleSubmit(async (data) => {
 
     toast.success('Database setup completed successfully!')
 
-    window.location.href = '/setup/user' // Redirect to the next step
+    window.location.href = '/'
 })
 
 function loadDefaults() {

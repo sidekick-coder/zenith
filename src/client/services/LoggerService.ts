@@ -1,4 +1,5 @@
-import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
+import { LoggerService as BaseService } from '@sidekick-coder/zenith-kit/shared'
+import type { LoggerChildOptions, LoggerLevel } from '@sidekick-coder/zenith-kit/shared'
 
 const colors: any = {
     reset: '\x1b[0m',
@@ -27,7 +28,8 @@ const colors: any = {
     bgCyan: '\x1b[46m',
     bgWhite: '\x1b[47m',
 }
-export default class ClientLoggerService extends LoggerService {
+
+export default class LoggerService extends BaseService {
     private commonMeta: any = {}
 
     constructor(commonMeta: any = {}) {
@@ -39,53 +41,54 @@ export default class ClientLoggerService extends LoggerService {
         return (colors as any)[color] + text + colors.reset
     }
 
-    public log(level: 'log' | 'info' | 'debug' | 'warn' | 'error', message: string, meta?: any): void {    
+    public log(level: LoggerLevel, message: string, meta?: any): void {
+        if (!this.isEnabled(level)) return
+
         const { label } = this.commonMeta
 
-        const colorLevels: any = {
-            log: 'fgWhite',
+        const colorLevels: Record<LoggerLevel, keyof typeof colors> = {
             info: 'fgCyan',
             debug: 'fgBlue',
             warn: 'fgYellow',
             error: 'fgRed',
+            verbose: 'fgGreen',
+            silly: 'fgMagenta',
         }
-    
+
         let result = this.color(`[${level}]`, colorLevels[level]) + ' '
-        
+
         if (label) {
             result += `[${label}] `
         }
 
         result += message
 
-        if (meta) {
-            console[level](result, meta)
-            return
+        console.log(result, meta)
+    }
+
+    public child(options: LoggerChildOptions): LoggerService {
+        const { level, label, meta, ...rest } = options
+
+        const logMeta: Record<string, any> = { ...this.commonMeta, }
+
+        if (label) {
+            logMeta.label = label
         }
 
-        console[level](result)
-    }
+        if (meta) {
+            Object.assign(logMeta, meta)
+        }
 
-    public info(message: string, meta?: any): void {
-        return this.log('info', message, meta)
-    }
+        if (Object.keys(rest).length > 0) {
+            Object.assign(logMeta, rest)
+        }
 
-    public debug(message: string, meta?: any): void {
-        return this.log('debug', message, meta)
-    }
+        const logger = new LoggerService(logMeta)
 
-    public warn(message: string, meta?: any): void {
-        return this.log('warn', message, meta)
-    }
+        if (level) {
+            logger.setLevel(level)
+        }
 
-    public error(message: string, meta?: any): void {
-        return this.log('error', message, meta)
-    }
-
-    public child(options: any): ClientLoggerService {
-        return new ClientLoggerService({
-            ...this.commonMeta,
-            ...options,
-        })
+        return logger
     }
 }

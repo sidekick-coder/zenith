@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ZComponent } from '@sidekick-coder/zenith-kit/components'
 import Logo from '#client/components/Logo.vue'
 </script>
 
@@ -21,15 +22,21 @@ import Logo from '#client/components/Logo.vue'
                         class-icon="size-6"
                     />
                 </div>
-                
+
                 <div class="inline-block">
-                    <h1 class="text-6xl md:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-r from-foreground via-primary to-foreground animate-in fade-in zoom-in duration-500">
+                    <h1
+                        class="text-6xl md:text-7xl font-bold text-foreground bg-clip-text text-transparent bg-gradient-to-r from-foreground via-primary to-foreground animate-in fade-in zoom-in duration-500"
+                    >
                         Zenith
                     </h1>
-                    <div class="h-1 w-0 bg-gradient-to-r from-primary via-accent to-primary rounded-full animate-[expand_1s_ease-out_0.5s_forwards]" />
+                    <div
+                        class="h-1 w-0 bg-gradient-to-r from-primary via-accent to-primary rounded-full animate-[expand_1s_ease-out_0.5s_forwards]"
+                    />
                 </div>
-                
-                <p class="text-xl text-muted-foreground animate-in fade-in slide-in-from-top-2 duration-700 delay-300 max-w-lg mx-auto">
+
+                <p
+                    class="text-xl text-muted-foreground animate-in fade-in slide-in-from-top-2 duration-700 delay-300 max-w-lg mx-auto"
+                >
                     Welcome to Zenith, the ultimate engine to build apps
                 </p>
             </div>
@@ -45,6 +52,11 @@ import Logo from '#client/components/Logo.vue'
                     class="w-3 h-3 rounded-full bg-primary animate-bounce"
                     style="animation-delay: 0.2s;"
                 />
+            </div>
+
+            <!-- Call-to-action buttons -->
+            <div class="flex justify-center gap-4 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-500">
+                <ZComponent area="hello.buttons" />
             </div>
         </div>
     </div>
@@ -63,15 +75,15 @@ import Logo from '#client/components/Logo.vue'
 
 .stars-layer-1 {
     background-image:
-        radial-gradient(1px 1px at 20px 30px, var(--primary), transparent),
-        radial-gradient(1px 1px at 60px 70px, var(--primary), transparent),
-        radial-gradient(1px 1px at 50px 160px, var(--primary), transparent),
-        radial-gradient(1px 1px at 130px 80px, var(--primary), transparent),
-        radial-gradient(1px 1px at 140px 150px, var(--primary), transparent),
-        radial-gradient(1px 1px at 200px 50px, var(--primary), transparent),
-        radial-gradient(1px 1px at 230px 140px, var(--primary), transparent),
-        radial-gradient(1px 1px at 300px 100px, var(--primary), transparent),
-        radial-gradient(1px 1px at 350px 30px, var(--primary), transparent);
+        radial-gradient(3px 3px at 20px 30px, var(--primary), transparent),
+        radial-gradient(3px 3px at 60px 70px, var(--primary), transparent),
+        radial-gradient(3px 3px at 50px 160px, var(--primary), transparent),
+        radial-gradient(3px 3px at 130px 80px, var(--primary), transparent),
+        radial-gradient(3px 3px at 140px 150px, var(--primary), transparent),
+        radial-gradient(3px 3px at 200px 50px, var(--primary), transparent),
+        radial-gradient(3px 3px at 230px 140px, var(--primary), transparent),
+        radial-gradient(3px 3px at 300px 100px, var(--primary), transparent),
+        radial-gradient(3px 3px at 350px 30px, var(--primary), transparent);
     background-size: 400px 200px;
     animation: parallax-stars-1 60s linear infinite;
     opacity: 0.4;
@@ -104,6 +116,7 @@ import Logo from '#client/components/Logo.vue'
     from {
         transform: translateY(0);
     }
+
     to {
         transform: translateY(-200px);
     }
@@ -113,6 +126,7 @@ import Logo from '#client/components/Logo.vue'
     from {
         transform: translateY(0);
     }
+
     to {
         transform: translateY(-250px);
     }
@@ -122,6 +136,7 @@ import Logo from '#client/components/Logo.vue'
     from {
         transform: translateY(0);
     }
+
     to {
         transform: translateY(-300px);
     }
@@ -131,18 +146,23 @@ import Logo from '#client/components/Logo.vue'
     from {
         width: 0;
     }
+
     to {
         width: 100%;
     }
 }
 
 @keyframes wiggle {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: rotate(0deg);
     }
+
     25% {
         transform: rotate(-10deg);
     }
+
     75% {
         transform: rotate(10deg);
     }

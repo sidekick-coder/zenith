@@ -1,6 +1,6 @@
 import { createRequire } from 'module'
 import { LoggerService as BaseService } from '@sidekick-coder/zenith-kit/shared'
-import type { LoggerChildOptions } from '@sidekick-coder/zenith-kit/shared'
+import type { LoggerChildOptions, LoggerLevel } from '@sidekick-coder/zenith-kit/shared'
 import type { Logger, LoggerOptions } from 'winston'
 import winston from 'winston'
 
@@ -179,57 +179,8 @@ export default class LoggerService extends BaseService {
         return new LoggerService(winston.createLogger(options))
     }
 
-    public info(message: string, meta?: any): void {
-        if (!this.isEnabled('info')) return
-
-        if (meta) {
-            this.logger.info(message, meta)
-            return
-        }
-
-        this.logger.info(message)
-    }
-
-    public debug(message: string, meta?: any): void {
-        if (!this.isEnabled('debug')) return
-
-        if (meta) {
-            this.logger.debug(message, meta)
-            return
-        }
-
-        this.logger.debug(message)
-    }
-
-    public warn(message: string, meta?: any): void {
-        if (!this.isEnabled('warn')) return
-
-        if (meta) {
-            this.logger.warn(message, meta)
-            return
-        }
-
-        this.logger.warn(message)
-    }
-
-    public error(err: string | Error, meta?: any): void {
-        if (!this.isEnabled('error')) return
-
-        if (typeof err !== 'string') {
-            this.logger.error(err.message, {
-                ...err,
-                ...meta,
-                stack: err.stack,
-            })
-            return
-        }
-
-        if (meta) {
-            this.logger.error(err, meta)
-            return
-        }
-
-        this.logger.error(err)
+    public log(level: LoggerLevel, message: string, meta?: any): void {
+        this.logger[level](message, meta)
     }
 
     public child(options: LoggerChildOptions): LoggerService {

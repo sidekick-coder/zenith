@@ -6,7 +6,7 @@ const command = new CliCommand('route:list')
     .helpGroup('router')
     .need('router', 'modules', 'plugins')
     .option('--json', 'Output in JSON format')
-    .option('--source,-m <source>', 'Filter by source name')
+    .option('--source,-s <source>', 'Filter by source name')
     .option('--sort-by <field>', 'Sort by field (source, path, method)')
     .option('--sort-desc <desc>', 'Sort in descending order')
     .action(async (options: any) => {
@@ -22,7 +22,7 @@ const command = new CliCommand('route:list')
         let sortDesc: ('asc'|'desc')[] = ['desc']
 
         if (options.source) {
-            routes = routes.filter(r => r.metadata?.source === options.source)
+            routes = routes.filter(r => r.source === options.source)
         }
 
 
