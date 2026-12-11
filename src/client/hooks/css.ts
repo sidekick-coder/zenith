@@ -1,8 +1,8 @@
 import { container, config, themeToCss } from '@sidekick-coder/zenith-kit/client'
 import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import type { ResolvableHead } from '@unhead/vue'
-import kitCss from '@sidekick-coder/zenith-kit/styles.css?inline'
-import css from '../assets/styles.css?inline'
+import kitCss from '@sidekick-coder/zenith-kit/styles.css?url'
+import css from '../assets/styles.css?url'
 import { useThemes } from '#client/composables/useThemes.ts'
 import { useFonts } from '#client/composables/useFonts.ts'
 import { useRadii } from '#client/composables/useRadii.ts'
@@ -36,17 +36,25 @@ export default class extends LifecycleHook {
     public async registerAdminCss() {
         const head = container.get<ResolvableHead[]>('head')
 
+        const link: ResolvableHead['link'] = []
         const style: ResolvableHead['style'] = []
 
-        style.push({
+        link.push({
             id: 'zenith-kit',
-            innerHTML: kitCss,
+            rel: 'stylesheet',
+            href: kitCss,
         })
 
-        style.push({
-            id: 'admin',
-            innerHTML: css,
+        link.push({
+            id: 'zenith-kit-admin',
+            rel: 'stylesheet',
+            href: css,
         })
+
+        // style.push({
+        //     id: 'admin',
+        //     innerHTML: css,
+        // })
 
         const fonts = useFonts()
         const radii = useRadii()
@@ -64,12 +72,15 @@ export default class extends LifecycleHook {
             innerHTML: `:root { --radius: ${currentRadius.value}; --font-sans: ${currentFont.family}; }`,
         })
 
+        link.push({
+            id: 'branding-font',
+            rel: 'stylesheet',
+            href: currentFont.url,
+        })
+
         head.push({
             style,
-            link: [{
-                rel: 'stylesheet',
-                href: currentFont.url,
-            }],
+            link,
         })
     }
 
