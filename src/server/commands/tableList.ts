@@ -3,10 +3,11 @@ import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliServic
 import db from '#server/facades/db.facade.ts'
 
 const command = new CliCommand('table:list')
-    .need('db')
+    .need('db', 'services')
     .description('List all tables in the database')
+    .option('-j, --json', 'Output in JSON format')
     .helpGroup('table')
-    .action(async () => {
+    .action(async (options: any) => {
         const [error, response] = await tryCatch(async () => {
             const result = await db.introspection.getTables()
 
@@ -15,6 +16,11 @@ const command = new CliCommand('table:list')
 
         if (error) {
             console.log('Error executing query:', error)
+            return
+        }
+
+        if (options.json) {
+            console.log(JSON.stringify(response, null, 2))
             return
         }
 

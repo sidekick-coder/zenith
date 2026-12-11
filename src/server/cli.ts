@@ -37,7 +37,7 @@ async function onPreAction(command: CliCommand) {
     container.set(LoggerService, logger)
 
     const include = Array.from(command.needs)
-    const defaults = ['TrasnlatorLifecycleHook']
+    const defaults = ['services']
 
     include.unshift(...defaults)
 
