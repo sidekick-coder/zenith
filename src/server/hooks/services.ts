@@ -11,7 +11,7 @@ export default class extends LifecycleHook {
 
         await emmitter.emitAndWait('services:registered', { services })
 
-        services.repositories.register('users', new UserRepository(database))
+        // services.repositories.register('users', new UserRepository(database))
         // services.repositories.register('roles', new RoleRepository(database))
         // services.repositories.register('tokens', new TokenRepository(database))
     }

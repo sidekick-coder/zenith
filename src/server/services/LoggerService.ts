@@ -16,7 +16,7 @@ export default class LoggerService extends BaseService {
     constructor(options?: LoggerServiceOptions) {
         super()
 
-        this.logger = options?.winstonLogger ||  winston.createLogger({ level: 'debug', })
+        this.logger = options?.winstonLogger || winston.createLogger({ level: 'debug', })
     }
 
     public static print(
@@ -181,6 +181,26 @@ export default class LoggerService extends BaseService {
 
     public log(level: LoggerLevel, message: string, meta?: any): void {
         this.logger[level](message, meta)
+    }
+
+    public error(err: string | Error, meta?: any): any {
+        if (!this.isEnabled('error')) return
+
+        if (typeof err !== 'string') {
+            this.logger.error(err.message, {
+                ...err,
+                ...meta,
+                stack: err.stack,
+            })
+            return
+        }
+
+        if (meta) {
+            this.logger.error(err, meta)
+            return
+        }
+
+        this.logger.error(err) 
     }
 
     public child(options: LoggerChildOptions): LoggerService {

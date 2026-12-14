@@ -1,6 +1,7 @@
 import { createRequire } from 'module'
 import type { Dialect } from 'kysely'
-import { DatabaseGateway, container } from '@sidekick-coder/zenith-kit/server'
+import { DatabaseGateway, container, logger, config } from '@sidekick-coder/zenith-kit/server'
+import { firstDefined } from '@sidekick-coder/zenith-kit/shared'
 import type { Database } from '../contracts/database.contract.ts'
 import validator from '#shared/services/validator.service.ts'
 import schemas from '#shared/validators/index.ts'
@@ -14,11 +15,11 @@ export default class DatabaseService extends DatabaseGateway<Database> {
     public currentConnection: string | null = null
     public currentConnectionDialectName: string | null = null
 
-    public debug = false
-    public logger = new LoggerService()
+    public logger: LoggerService
 
     public static createTemporatyDatabase() {
         const { SqliteDialect } = require('kysely')
+
         const SQLite = require('better-sqlite3')
 
         const dialect = new SqliteDialect({ database: new SQLite(':memory:') })
@@ -59,6 +60,7 @@ export default class DatabaseService extends DatabaseGateway<Database> {
 
         if (connection.dialect === 'sqlite') {
             const SQLite = require('better-sqlite3')
+
             dialect = new SqliteDialect({ database: new SQLite(connection.database) })
         }
 
@@ -106,9 +108,6 @@ export default class DatabaseService extends DatabaseGateway<Database> {
     public async createDatabase(connection: Record<string, any>) {
         const dialect = await DatabaseService.createDialectFromConnection(connection)
 
-        const debug = this.debug
-        const logger = this.logger
-
         const db = new DatabaseService({
             dialect: dialect,
             log(event) {
@@ -119,14 +118,23 @@ export default class DatabaseService extends DatabaseGateway<Database> {
                 }
 
                 if (event.level === 'error') {
-                    logger.error('query', data)
+                    db.logger.error('query', data)
                     return
                 }
 
-                if (event.level === 'query' && debug) {
-                    logger.debug('query', data)
+                if (event.level === 'query') {
+                    db.logger.debug('query', data)
                 }
             }
+        })
+
+        db.logger = logger.child({ 
+            label: 'db',
+            level: firstDefined(
+                config.get('app.log_level'),
+                config.get('database.log_level'),
+                'info'
+            )
         })
 
         db.currentConnectionDialectName = connection.dialect
