@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ZComponent } from '@sidekick-coder/zenith-kit/components'
+import { ZComponent, ZBtn } from '@sidekick-coder/zenith-kit/components'
 import Logo from '#client/components/Logo.vue'
 </script>
 
@@ -56,7 +56,15 @@ import Logo from '#client/components/Logo.vue'
 
             <!-- Call-to-action buttons -->
             <div class="flex justify-center gap-4 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-500">
-                <ZComponent area="hello.buttons" />
+                <ZComponent area="hello.buttons">
+                    <template #fallback>
+                        <z-btn
+                            to="/admin"
+                        >
+                            Get Started
+                        </z-btn>
+                    </template>
+                </ZComponent>
             </div>
         </div>
     </div>

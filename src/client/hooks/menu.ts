@@ -11,15 +11,6 @@ export default class extends LifecycleHook {
 
         this.menu = menu
 
-        // auth
-        menu.add({
-            layout: 'admin',
-            label: $t('Users'),
-            to: '/admin/users',
-            icon: 'Users',
-            group: $t('old-users')
-        })
-
         // database 
         menu.add({
             layout: 'admin',
