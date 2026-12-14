@@ -47,16 +47,6 @@ export default class extends LifecycleHook {
             strip: ['pages'],
             exclude: ['/admin', '/auth'],
         })
-
-        router.vueRouter.addRoute({
-            path: '/admin',
-            redirect: '/admin/users',
-        })
-
-        router.vueRouter.addRoute({
-            path: '/admin/settings',
-            redirect: '/admin/settings/auth/layout',
-        })
     }
 
     public async boot(): Promise<void> {

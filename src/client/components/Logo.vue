@@ -4,6 +4,7 @@ import LogoIcon from './LogoIcon.vue'
 import config from '#client/facades/config.facade.ts'
 
 const logoFileId = config.get('branding.logoFileId', null)
+
 const props = defineProps({
     class: {
         type: String,
@@ -27,7 +28,7 @@ const props = defineProps({
     <div
         v-else
         class=""
-        :class="cn('flex shrink-0 aspect-square size-8 items-center justify-center rounded-md bg-primary text-sidebar-primary-foreground', props.class)"
+        :class="cn('flex shrink-0 aspect-square size-8 items-center justify-center rounded-md bg-primary text-primary-foreground', props.class)"
     >
         <LogoIcon
             :class="cn('size-5', props.classIcon)"

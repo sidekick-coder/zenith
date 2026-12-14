@@ -17,7 +17,7 @@ export default class extends LifecycleHook {
             label: $t('Users'),
             to: '/admin/users',
             icon: 'Users',
-            group: $t('users')
+            group: $t('old-users')
         })
 
         // database 
