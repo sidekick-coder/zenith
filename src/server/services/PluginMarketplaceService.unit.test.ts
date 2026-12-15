@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -18,15 +18,17 @@ describe('PluginMarketplaceService', () => {
         const directory = await mkdtemp(path.join(tmpdir(), 'zenith-marketplace-'))
         directories.push(directory)
 
-        const marketplaceFilename = path.join(directory, 'marketplace.json')
-        await writeFile(marketplaceFilename, JSON.stringify({
-            items: [{
-                repository: 'https://github.com/acme/example.git',
-                branch: 'release',
-            }],
-        }))
+        const marketplaceDirectory = path.join(directory, 'marketplace')
+        await mkdir(marketplaceDirectory)
+        await writeFile(path.join(marketplaceDirectory, 'example.yml'), `
+repository: https://github.com/acme/example.git
+`)
 
         const fetch = vi.fn(async (url: string) => {
+            if (url.endsWith('/repos/acme/example')) {
+                return new Response('{"default_branch":"main"}')
+            }
+
             if (url.endsWith('/README.md')) {
                 return new Response('# Example')
             }
@@ -43,7 +45,7 @@ describe('PluginMarketplaceService', () => {
         })
 
         const service = PluginMarketplaceService.create({
-            marketplaceFilename,
+            marketplaceDirectory,
             cachePath: path.join(directory, 'cache'),
             fetch: fetch as typeof globalThis.fetch,
         })
@@ -51,7 +53,7 @@ describe('PluginMarketplaceService', () => {
 
         expect(entries).toEqual([{
             repository: 'https://github.com/acme/example.git',
-            branch: 'release',
+            branch: 'main',
             hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
             version: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
             name: 'example',
@@ -67,12 +69,18 @@ describe('PluginMarketplaceService', () => {
 
         await expect(service.find('example')).resolves.toEqual(entries[0])
 
-        expect(fetch).toHaveBeenCalledTimes(4)
+        expect(fetch).toHaveBeenCalledTimes(5)
         expect(fetch).toHaveBeenCalledWith(
-            'https://raw.githubusercontent.com/acme/example/release/README.md',
+            'https://api.github.com/repos/acme/example',
         )
         expect(fetch).toHaveBeenCalledWith(
-            'https://github.com/acme/example/commit/release.patch',
+            'https://raw.githubusercontent.com/acme/example/main/README.md',
+        )
+        expect(fetch).toHaveBeenCalledWith(
+            'https://raw.githubusercontent.com/acme/example/main/package.json',
+        )
+        expect(fetch).toHaveBeenCalledWith(
+            'https://github.com/acme/example/commit/main.patch',
         )
     })
 
@@ -80,18 +88,16 @@ describe('PluginMarketplaceService', () => {
         const directory = await mkdtemp(path.join(tmpdir(), 'zenith-marketplace-'))
         directories.push(directory)
 
-        const marketplaceFilename = path.join(directory, 'marketplace.json')
-        await writeFile(marketplaceFilename, JSON.stringify({
-            items: [{
-                repository: 'https://example.com/acme/example.git',
-                branch: 'main',
-            }],
-        }))
+        const marketplaceDirectory = path.join(directory, 'marketplace')
+        await mkdir(marketplaceDirectory)
+        await writeFile(path.join(marketplaceDirectory, 'example.yml'), `
+repository: https://example.com/acme/example.git
+`)
 
-        await expect(PluginMarketplaceService.create({ marketplaceFilename }).list())
+        await expect(PluginMarketplaceService.create({ marketplaceDirectory }).list())
             .resolves.toEqual([{
                 repository: 'https://example.com/acme/example.git',
-                branch: 'main',
+                branch: 'default',
                 error: 'Marketplace repository must be an HTTPS GitHub URL: https://example.com/acme/example.git',
             }])
     })

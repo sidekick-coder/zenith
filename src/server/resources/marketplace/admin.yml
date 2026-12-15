@@ -1,4 +1,8 @@
 repository: "https://github.com/sidekick-coder/zenith-plugin-admin.git"
+messages:
+  - type: "warning"
+    area: "setup"
+    message: "Highly recommended to install to be able to manage your marketplace plugins"
 branches:
     - name: "release"
       main: true

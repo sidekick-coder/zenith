@@ -25,7 +25,7 @@ import CardTitle from '#client/components/ui/card/CardTitle.vue'
             </CardHeader>
             <CardFooter class="flex justify-center">
                 <Button
-                    to="/setup/database"
+                    to="/setup/plugins"
                 >
                     {{ $t('Start') }}
                 </Button>

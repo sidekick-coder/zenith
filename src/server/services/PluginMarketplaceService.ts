@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import * as cacache from 'cacache'
 import { dataPath, serverPath } from '@sidekick-coder/zenith-kit/server/utils/basePath'
 import { load as loadYaml } from 'js-yaml'
@@ -12,14 +12,9 @@ const markdown = new MarkdownIt({
     typographer: true,
 })
 
-const marketplaceSchema = v.object({
-    items: v.array(v.object({
-        repository: v.string(),
-        branch: v.string(),
-    })),
-})
+const marketplaceSchema = v.object({ repository: v.string() })
 
-type MarketplaceItem = v.InferOutput<typeof marketplaceSchema>['items'][number]
+type MarketplaceItem = { repository: string }
 
 export interface PluginMarketplaceEntry {
     repository: string
@@ -37,19 +32,19 @@ export interface PluginMarketplaceEntry {
 }
 
 export interface PluginMarketplaceServiceOptions {
-    marketplaceFilename?: string
+    marketplaceDirectory?: string
     cachePath?: string
     fetch?: typeof globalThis.fetch
 }
 
 export default class PluginMarketplaceService {
-    private marketplaceFilename: string
+    private marketplaceDirectory: string
     private cachePath: string
     private fetch: typeof globalThis.fetch
 
     constructor(options: PluginMarketplaceServiceOptions = {}) {
-        this.marketplaceFilename = options.marketplaceFilename
-            ?? serverPath('resources/json/marketplace.json')
+        this.marketplaceDirectory = options.marketplaceDirectory
+            ?? serverPath('resources/marketplace')
         this.cachePath = options.cachePath ?? dataPath('cache/plugin-marketplace')
         this.fetch = options.fetch ?? globalThis.fetch
     }
@@ -59,19 +54,23 @@ export default class PluginMarketplaceService {
     }
 
     public async list(): Promise<PluginMarketplaceEntry[]> {
-        const marketplace = v.parse(
+        const filenames = (await readdir(this.marketplaceDirectory))
+            .filter(filename => filename.endsWith('.yml') || filename.endsWith('.yaml'))
+            .sort()
+        const marketplaces = await Promise.all(filenames.map(async filename => v.parse(
             marketplaceSchema,
-            JSON.parse(await readFile(this.marketplaceFilename, 'utf8')),
-        )
+            loadYaml(await readFile(`${this.marketplaceDirectory}/${filename}`, 'utf8')),
+        )))
+        const items = marketplaces.map(marketplace => ({ repository: marketplace.repository }))
 
-        return Promise.all(marketplace.items.map(async item => {
+        return Promise.all(items.map(async item => {
             try {
                 return await this.getCached(item)
             } catch (error) {
                 if (error instanceof Error) {
                     return {
                         repository: item.repository,
-                        branch: item.branch,
+                        branch: 'default',
                         error: error.message,
                     }
                 }
@@ -88,7 +87,7 @@ export default class PluginMarketplaceService {
     }
 
     private async getCached(item: MarketplaceItem): Promise<PluginMarketplaceEntry> {
-        const key = `v3:${item.repository}@${item.branch}`
+        const key = `v4:${item.repository}`
         const cacheInfo = await cacache.get.info(this.cachePath, key)
 
         if (cacheInfo) {
@@ -116,10 +115,11 @@ export default class PluginMarketplaceService {
 
     private async get(item: MarketplaceItem): Promise<PluginMarketplaceEntry> {
         const { owner, repository } = this.getGitHubRepository(item.repository)
-        const branch = encodeURIComponent(item.branch)
+        const defaultBranch = await this.getDefaultBranch(owner, repository, item.repository)
+        const branch = encodeURIComponent(defaultBranch)
         const rawUrl = `https://raw.githubusercontent.com/${owner}/${repository}/${branch}`
         const repositoryUrl = `https://github.com/${owner}/${repository}`
-        const resource = `${item.repository}@${item.branch}`
+        const resource = `${item.repository}@${defaultBranch}`
 
         const [readme, packageJsonContent, zenithConfigContent, commit] = await Promise.all([
             this.getText(`${rawUrl}/README.md`, 'README', resource),
@@ -142,7 +142,7 @@ export default class PluginMarketplaceService {
 
         return {
             repository: item.repository,
-            branch: item.branch,
+            branch: defaultBranch,
             hash,
             version: hash,
             name: this.getName(zenithConfig, packageJson, `${owner}/${repository}`),
@@ -153,6 +153,30 @@ export default class PluginMarketplaceService {
             packageJson,
             zenithConfig,
         }
+    }
+
+    private async getDefaultBranch(
+        owner: string,
+        repository: string,
+        resource: string,
+    ): Promise<string> {
+        const content = await this.getText(
+            `https://api.github.com/repos/${owner}/${repository}`,
+            'repository',
+            resource,
+        )
+        const metadata: unknown = JSON.parse(content)
+
+        if (
+            typeof metadata !== 'object'
+            || metadata === null
+            || !('default_branch' in metadata)
+            || typeof metadata.default_branch !== 'string'
+        ) {
+            throw new Error(`Unable to read default branch from ${resource}`)
+        }
+
+        return metadata.default_branch
     }
 
     private async getText(url: string, filename: string, resource: string): Promise<string> {
@@ -231,9 +255,9 @@ export default class PluginMarketplaceService {
             typeof config === 'object'
             && config !== null
             && key in config
-            && typeof config[key] === 'string'
+            && typeof (config as Record<string, unknown>)[key] === 'string'
         ) {
-            return config[key]
+            return (config as Record<string, unknown>)[key] as string
         }
 
         return undefined
