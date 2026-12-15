@@ -1,0 +1,4 @@
+repository: "https://github.com/sidekick-coder/zenith-plugin-authorization.git"
+branches:
+    - name: "release"
+      main: true
