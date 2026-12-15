@@ -29,6 +29,8 @@ container.set(CliService, cli)
 
 await emmiter.emitAndWait('cli:registered', { cli })
 
+const defaults = ['services', 'hasher', 'shell']
+
 async function onPreAction(command: CliCommand) {
 
     // enable logger console transport
@@ -37,7 +39,6 @@ async function onPreAction(command: CliCommand) {
     container.set(LoggerService, logger)
 
     const include = Array.from(command.needs)
-    const defaults = ['services']
 
     include.unshift(...defaults)
 
@@ -46,7 +47,6 @@ async function onPreAction(command: CliCommand) {
 
 async function onPostAction(command: CliService) {
     const include = Array.from(command.needs)
-    const defaults = ['TrasnlatorLifecycleHook']
 
     include.unshift(...defaults)
 

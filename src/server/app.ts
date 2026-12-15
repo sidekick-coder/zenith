@@ -9,6 +9,7 @@ import {
 
 import { ConfigService  } from '@sidekick-coder/zenith-kit/shared'
 
+import MarketplaceService from './services/MarketplaceService.ts'
 import PluginService from '#server/services/PluginService.ts'
 import LoggerService from '#server/services/LoggerService.ts'
 import { defineGlobals } from '#shared/utils/defineGlobals.ts'
@@ -96,6 +97,11 @@ export async function createApp(options: AppOptions = {}) {
     await lifecycle.addDirectory(serverPath('hooks'))
 
     await lifecycle.emit('register', { include: ['TrasnlatorLifecycleHook'] })
+
+    // marketplace
+    const marketplace = new MarketplaceService()
+
+    container.set(MarketplaceService, marketplace)
 
     // plugins
     const pluginService = new PluginService()
