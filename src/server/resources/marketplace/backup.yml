@@ -1,4 +1,0 @@
-repository: "https://github.com/sidekick-coder/zenith-backup.git"
-branches:
-    - name: "build"
-      main: true

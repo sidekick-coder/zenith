@@ -1,8 +1,8 @@
 import path from 'node:path'
 import fs from 'node:fs'
-import { hasher, PluginEntity, readAndParse, shell, tmpPath } from '@sidekick-coder/zenith-kit/server'
-import { BaseException, createId } from '@sidekick-coder/zenith-kit/shared'
-import { kebabCase } from 'lodash-es'
+import { createHash } from 'node:crypto'
+import { readAndParse, shell, tmpPath } from '@sidekick-coder/zenith-kit/server'
+import { BaseException, LoggerService } from '@sidekick-coder/zenith-kit/shared'
 import type { MarketplacePluginSchema } from '#shared/schemas/marketplacePlugin.ts'
 
 export interface ScanOptions {
@@ -13,12 +13,30 @@ export interface ScanDirectoryOptions {
     repository?: string
 }
 
-export default class MarketplaceScannerService {
-    public async isCached(uri: string): Promise<boolean> {
-        const id = await hasher.hash(uri)
-        const tmpDir = tmpPath('marketplace', id)
+export interface MarketplaceScannerServiceOptions {
+    logger?: LoggerService
+}
 
-        return fs.promises.access(tmpDir).then(() => true)
+export default class MarketplaceScannerService {
+    public logger: LoggerService
+
+    constructor(options: MarketplaceScannerServiceOptions = {}) {
+        this.logger = options.logger ?? new LoggerService()
+    }
+
+    public getTmpDirname(uri: string): string {
+        const hash = createHash('sha256')
+            .update(uri)
+            .digest('hex')
+
+        return tmpPath('marketplace', hash)
+    }
+
+    public async isCached(uri: string): Promise<boolean> {
+        const tmpDir = this.getTmpDirname(uri)
+
+        return fs.promises.access(tmpDir)
+            .then(() => true)
             .catch(() => false)
     }
 
@@ -48,20 +66,30 @@ export default class MarketplaceScannerService {
     }
 
     public async scan(uri: string, options?: ScanOptions): Promise<MarketplacePluginSchema> {
-        const id = kebabCase(uri)
+        const dir = this.getTmpDirname(uri)
+        const cached = await this.isCached(uri)
 
-        // temporary clone the repository to a temporary directory
-        const tmpDir = tmpPath('marketplace', id)
+        if (cached) {
+            this.logger.verbose('using cached repository', {
+                uri,
+                dir 
+            })
+        }
 
-        if (options?.cache === false || !(await this.isCached(uri))) {
-            await fs.promises.rm(tmpDir, {
+        if (options?.cache === false || !cached) {
+            this.logger.verbose('cloning repository', {
+                uri,
+                dir 
+            })
+
+            await fs.promises.rm(dir, {
                 recursive: true,
                 force: true 
             })
 
-            await shell.command('git', ['clone', uri, tmpDir])
+            await shell.command('git', ['clone', uri, dir])
         }
 
-        return this.scanDirectory(tmpDir, { repository: uri, })
+        return this.scanDirectory(dir, { repository: uri, })
     }
 }

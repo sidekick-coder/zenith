@@ -1,4 +1,0 @@
-repository: "https://github.com/sidekick-coder/zenith-plugin-webhook.git"
-branches:
-    - name: "release"
-      main: true

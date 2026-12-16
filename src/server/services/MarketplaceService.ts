@@ -2,9 +2,11 @@ import fs from 'fs'
 import path from 'path'
 import { createHash } from 'crypto'
 import { dataPath, readAndParse, serverPath } from '@sidekick-coder/zenith-kit/server'
-import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
+import { LoggerService, validator } from '@sidekick-coder/zenith-kit/shared'
 import { dump } from 'js-yaml'
 import MarketplaceScannerService from './MarketplaceScannerService.ts'
+import { marketplacePluginSchema  } from '#shared/schemas/marketplacePlugin.ts'
+import type { MarketplacePluginSchema } from '#shared/schemas/marketplacePlugin.ts'
 
 
 export interface MarketplaceServiceOptions {
@@ -17,11 +19,14 @@ export default class MarketplaceService {
     public logger: LoggerService
     public scanner: MarketplaceScannerService 
     public files: Set<string>
+    public plugins: MarketplacePluginSchema[]
 
     constructor(options: MarketplaceServiceOptions = {}) {
-        this.scanner = new MarketplaceScannerService()
+
         this.logger = options.logger ?? new LoggerService()
 
+        this.scanner = new MarketplaceScannerService()
+        this.plugins = []
         this.files = new Set<string>()
 
         this.files.add(serverPath('resources', 'yml', 'marketplace.yml'))
@@ -44,6 +49,40 @@ export default class MarketplaceService {
         }
 
         return Array.from(urls)
+    }
+
+    public async list(): Promise<MarketplacePluginSchema[]> {
+        const folder = dataPath('marketplace')
+        
+        if (!fs.existsSync(folder)) {
+            return []
+        }
+
+        const files = await fs.promises.readdir(folder)
+
+        const plugins: MarketplacePluginSchema[] = []
+
+        for (const file of files) {
+            const f = path.join(folder, file)
+
+            const data = await readAndParse(f)
+
+            const [error, plugin] = $try.sync(() => validator.validate(data, marketplacePluginSchema))
+
+            if (error) {
+                this.logger.error(error)
+                continue
+            }
+
+            if (!plugin) {
+                this.logger.error(`Marketplace plugin ${f} is invalid`)
+                continue
+            }
+
+            plugins.push(plugin)
+        }
+
+        return plugins
     }
 
     public async refresh(): Promise<void> {
