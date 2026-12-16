@@ -1,33 +1,39 @@
 import type { Application } from 'express'
-import { LoggerService, NotImplemented } from '@sidekick-coder/zenith-kit/shared'
-import type { HttpContext, PageRequestContextEntity, ResposeClient } from '@sidekick-coder/zenith-kit/server'
+import { BaseException, LoggerService, NotImplemented } from '@sidekick-coder/zenith-kit/shared'
+import { emmitter, PageRequestContextEntity, router } from '@sidekick-coder/zenith-kit/server'
+import type { HttpContext, ResposeClient } from '@sidekick-coder/zenith-kit/server'
+import { transformHtmlTemplate } from '@unhead/vue/server'
+import El from '#server/entities/el.entity.ts'
+import type EntryNode from '#client/entry-node.ts'
 
 export interface ViteServiceOptions {
     debug?: boolean
     logger?: LoggerService
 }
 
+export interface OnRenderOptions {
+    ctx: PageRequestContextEntity
+    html: El 
+    head: El
+    body: El
+}
+
 export default class ViteService {
     public static __container_key = 'ViteService'
     public logger: LoggerService
-    public debug: boolean
+    public render: typeof EntryNode | null = null
 
     constructor(options?: ViteServiceOptions) {
-        this.debug = !!options?.debug
         this.logger = options?.logger || new LoggerService()
-
-        if (this.debug) {
-            this.logger.debug('initialized in debug mode')
-        }
     }
 
     public async load(app: Application) {
         throw new NotImplemented({ app, })
     }
 
-    public async handle(context: HttpContext): Promise<any> {
-        throw new NotImplemented({ context, })
-    }
+    // public async render(ctx: PageRequestContextEntity): Promise<string> {
+    //     throw new NotImplemented({ ctx, })
+    // }
 
     public async close() {
         throw new NotImplemented()
@@ -46,9 +52,128 @@ export default class ViteService {
 
         page.browserConfig.loadFromRecord(browser.config.toRecord())
         page.nodeConfig.loadFromRecord(node.config.toRecord())
-        
+
         page.browserContainer.loadFromRecord(browser.container.toRecord())
         page.nodeContainer.loadFromRecord(node.container.toRecord())
+    }
+
+    public createContext(httpContext: HttpContext): PageRequestContextEntity {
+        const { request, response } = httpContext
+
+        const url = request.originalUrl
+
+        const ctx = new PageRequestContextEntity({
+            url,
+            request: request as any,
+            response: response as any,
+        })
+
+        this.mergeResponseClient(httpContext.client, ctx)
+
+        return ctx
+    }
+
+    public onError(error: Error, httpContext: HttpContext) {
+        const { request, response } = httpContext
+
+        Object.assign(error, { url: request.originalUrl })
+
+        const status = (error as any).status || 500
+
+        this.logger.error('Error during Vite SSR render', error)
+
+        // this.server.ssrFixStacktrace(error)
+
+        response.status(status).end(error.stack)
+    }
+
+    public onBeforeRender(_options: OnRenderOptions) {
+
+    }
+
+    public onAfterRender(_options: OnRenderOptions) {
+
+    }
+
+    public async renderHtml(ctx: PageRequestContextEntity) {
+        if (!this.render) {
+            throw new BaseException('Entrypoint not loaded')
+        }
+
+        const html = new El('html')
+
+        const head = html.child('head')
+
+        const body = html.child('body')
+
+        this.onBeforeRender({
+            ctx,
+            html,
+            head,
+            body 
+        })
+
+        const rendered = await this.render({
+            url: ctx.url,
+            cookies: ctx.cookies.toRecord(),
+            config: ctx.nodeConfig.toRecord(),
+            container: ctx.nodeContainer.toRecord(),
+            state: Object.fromEntries(ctx.nodeState),
+            serverRouter: router,
+            logger: this.logger,
+            head: ctx.head,
+        })
+
+        // update state
+        for (const [key, value] of Object.entries(rendered.state || {})) {
+            ctx.browserState.set(key, value)
+        }
+
+        body
+            .child('script')
+            .attr('type', 'text/javascript')
+            .attr('defer', 'defer')
+            .attr('id', 'initial-state')
+            .html(`
+                window.__STATE__ = ${JSON.stringify(Object.fromEntries(ctx.browserState))};
+                window.__CONTAINER__ = ${JSON.stringify(ctx.browserContainer.toRecord())};
+                window.__CONFIG__ = ${JSON.stringify(ctx.browserConfig.toRecord())};
+            `)
+
+        body
+            .child('div')
+            .attr('id', 'app')
+            .html(rendered.html || '')
+
+        let result = html.toString()
+
+        // replace all <html-template> tags with <template> tags
+        result = result.replace(/<html-template/g, '<template').replace(/<\/html-template>/g, '</template>')
+
+        result = transformHtmlTemplate(rendered.head, result)
+
+        await emmitter.emitAndWait('page:request:after-render', ctx)
+
+        return result
+    }
+
+    public async handle(httpContext: HttpContext) {
+        const { response } = httpContext
+
+        const ctx = this.createContext(httpContext)
+
+        await emmitter.emitAndWait('page:request:start', ctx)
+
+        const [error, html] = await $try(() => this.renderHtml(ctx))
+
+        if (error) {
+            return this.onError(error, httpContext)
+        }
+
+        return response
+            .status(200)
+            .set({ 'Content-Type': 'text/html' })
+            .end(html)
     }
 }
 
