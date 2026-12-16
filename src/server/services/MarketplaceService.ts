@@ -85,7 +85,7 @@ export default class MarketplaceService {
         return plugins
     }
 
-    public async refresh(): Promise<void> {
+    public async load(): Promise<void> {
         const items = await this.findUrls()
 
         const folder = dataPath('marketplace')
@@ -116,7 +116,7 @@ export default class MarketplaceService {
 
             await fs.promises.writeFile(filename, dump(data))
 
-            this.logger.info('marketplace refreshed', {
+            this.logger.verbose('marketplace refreshed', {
                 url,
                 data 
             })

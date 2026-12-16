@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { Button, Card, CardContent, CardFooter, CardHeader, CardTitle } from '@sidekick-coder/zenith-kit/components'
+import { waitForServer } from '@sidekick-coder/zenith-kit/client'
 import Icon from '#client/components/Icon.vue'
 import Dialog from '#client/components/ui/dialog/Dialog.vue'
 import DialogContent from '#client/components/ui/dialog/DialogContent.vue'
@@ -13,15 +14,16 @@ import Switch from '#client/components/ui/switch/Switch.vue'
 import { $fetch } from '#client/utils/fetcher.ts'
 
 interface MarketplaceItem {
+    id: string
     repository: string
+    branches?: {
+        name: string
+        main?: boolean
+    }[]
     name?: string
     description?: string
     repository_name?: string
     error?: string
-}
-
-interface MarketplaceResponse {
-    items: MarketplaceItem[]
 }
 
 const items = ref<MarketplaceItem[]>([])
@@ -69,7 +71,7 @@ function pluginName(item: MarketplaceItem) {
 async function load() {
     loading.value = true
 
-    const [error, response] = await $fetch.try<MarketplaceResponse>('/api/plugins/marketplace')
+    const [error, response] = await $fetch.try('/api/plugins/marketplace')
 
     loading.value = false
 
@@ -77,15 +79,27 @@ async function load() {
         return
     }
 
-    items.value = response.items
+    items.value = response
 
     for (const item of items.value) {
-        selected[item.repository] = !item.error
-            && item.repository.endsWith('/zenith-plugin-admin.git')
+        selected[item.repository] = item.repository.endsWith('/zenith-plugin-admin.git')
     }
 }
 
 onMounted(load)
+
+async function install() {
+    const [error] = await $fetch.try('/api/setup/plugins', {
+        method: 'POST',
+        data: selectedItems.value
+    })
+
+    if (error) {
+        return
+    }
+
+    waitForServer()
+}
 </script>
 
 <template>
@@ -240,7 +254,7 @@ onMounted(load)
                 >
                     {{ $t('Back') }}
                 </Button>
-                <Button to="/setup/database">
+                <Button @click="install">
                     {{ $t('Continue') }}
                 </Button>
             </CardFooter>

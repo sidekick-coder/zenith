@@ -113,6 +113,8 @@ export default class ViteService {
             body 
         })
 
+        await emmitter.emitAndWait('page:request:before-render', ctx)
+
         const rendered = await this.render({
             url: ctx.url,
             cookies: ctx.cookies.toRecord(),
@@ -123,6 +125,8 @@ export default class ViteService {
             logger: this.logger,
             head: ctx.head,
         })
+
+        await emmitter.emitAndWait('page:request:after-render', ctx)
 
         // update state
         for (const [key, value] of Object.entries(rendered.state || {})) {

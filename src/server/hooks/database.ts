@@ -2,6 +2,7 @@ import container from '@sidekick-coder/zenith-kit/server/facades/container'
 import DatabaseGateway from '@sidekick-coder/zenith-kit/server/gateways/DatabaseGateway'
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
 import { config, emmitter, logger } from '@sidekick-coder/zenith-kit/server'
+import { firstDefined } from '@sidekick-coder/zenith-kit/shared'
 import DatabaseService from '#server/services/DatabaseService.ts'
 
 export default class DatabaseLifecycleHook extends LifecycleHook {
@@ -20,16 +21,16 @@ export default class DatabaseLifecycleHook extends LifecycleHook {
         service.defaultConnection = defaultConnection
         service.connections = connections
 
-        service.logger = logger.child({ label: 'db' })
-        service.debug = config.getOne(['database.debug', 'app.debug'], false)
+        service.logger = logger.child({ 
+            label: 'db',
+            level: firstDefined(
+                config.get('app.log_level'),
+                config.get('database.log_level'),
+                logger.level,
+            )
+        })
 
         container.set(DatabaseService, service)
-
-        if (!config.has('database')) {
-            config.set('setup.need_database', true, 'runtime')
-
-            service.logger.warn('using temporary connection, this is used only for setup, please configure a database connection')
-        }
     }
 
     public async load(): Promise<void> {

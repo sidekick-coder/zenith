@@ -99,7 +99,19 @@ export default class PluginService extends BasePluginService {
             return null
         }
 
-        await load()
+        const [error] = await $try(() => load!())
+
+        if (error) {
+            this.logger.error('fail to load plugin server entrypoint', {
+                pluginId: plugin.id,
+                directory: plugin.directory,
+                entry: filename,
+            })
+
+            this.logger.error(error)
+
+            return null
+        }
 
         this.logger.info(`plugin loaded "${plugin.name}"`, {
             id: plugin.id,

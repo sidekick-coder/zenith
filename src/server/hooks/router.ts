@@ -17,14 +17,6 @@ export default class extends LifecycleHook {
             logger: logger.child({ label: 'router' })
         })
 
-        const needSetup = config.getOne(['setup.need_database', 'setup.need_users'], false)
-
-        if (needSetup) {
-            router.logger.warn('setup is required, setup middleware is enabled')
-
-            router.use(lazy(() => import('#server/middlewares/setup.ts')))
-        }
-
         router.use(lazy(() => import('#server/middlewares/legacy.ts')))
 
         container.set(RouterService, router)

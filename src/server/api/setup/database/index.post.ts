@@ -67,7 +67,7 @@ export default defineHandler( async ({ body }) => {
     config.set('database', database)
 
     // reload server 
-    setTimeout(() => server.reload(), 2000)
+    // setTimeout(() => server.reload(), 2000)
 
     return { status: 200, }
 })

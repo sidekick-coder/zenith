@@ -25,7 +25,7 @@ export default class extends LifecycleHook {
 
         ctx.setConfigValue('site', config.get('site', {}))
         ctx.setConfigValue('branding', config.get('branding', {}))
-        ctx.setConfigValue('setup', config.get('setup') || {})
+        // ctx.setConfigValue('setup', config.get('setup') || {})
         ctx.setConfigValue('emmitter.debug', emmitter.debug)
         ctx.setConfigValue('plugins', { debug: config.getOne(['plugins.debug', 'app.debug', 'debug'], false), })
     }

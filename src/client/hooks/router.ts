@@ -20,20 +20,20 @@ export default class extends LifecycleHook {
 
         container.set('route', router.vueRouter.currentRoute)
 
-        router.vueRouter.beforeEach(setupGuard)
+        router.beforeEach(setupGuard)
 
-        router.vueRouter.beforeEach(async (to) => {
+        router.beforeEach(async (to) => {
             container.set('route', to)
 
             return true
         })
 
-        router.addSource({
-            files: import.meta.glob<any>('../pages/admin/**/*.vue',),
-            strip: ['pages'],
-            layout: 'admin',
-            guard: guard('auth:required') ,
-        })
+        // router.addSource({
+        //     files: import.meta.glob<any>('../pages/admin/**/*.vue',),
+        //     strip: ['pages'],
+        //     layout: 'admin',
+        //     guard: guard('auth:required') ,
+        // })
 
         // router.addSource({
         //     files: import.meta.glob<any>('../pages/auth/**/*.vue',),

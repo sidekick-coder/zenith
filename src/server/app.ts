@@ -98,19 +98,6 @@ export async function createApp(options: AppOptions = {}) {
 
     await lifecycle.emit('register', { include: ['TrasnlatorLifecycleHook'] })
 
-    // marketplace
-    const marketplace = new MarketplaceService({
-        logger: logger.child({ 
-            label: 'marketplace',
-            level: firstDefined(
-                config.get('app.log_level'),
-                config.get('marketplace.log_level'),
-                logger.level,
-            )
-        }),
-    })
-
-    container.set(MarketplaceService, marketplace)
 
     // plugins
     const pluginService = new PluginService()

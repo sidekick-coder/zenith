@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import {  validator } from '@sidekick-coder/zenith-kit/shared'
-import { fetcher, toast, useForm, waitForServer } from '@sidekick-coder/zenith-kit/client'
+import { fetcher, toast, useForm } from '@sidekick-coder/zenith-kit/client'
 import {
     Button,
     Card,
@@ -13,7 +13,10 @@ import {
     CardContent
 } from '@sidekick-coder/zenith-kit/components'
 
+import { useRouter } from 'vue-router'
 import FormSelect from '#client/components/FormSelect.vue'
+
+const router = useRouter()
 
 const isLoading = ref(false)
 const isTestLoading = ref(false)
@@ -75,7 +78,7 @@ const onSubmit = handleSubmit(async (data) => {
 
     await new Promise(resolve => setTimeout(resolve, 800))
 
-    waitForServer()
+    router.push('/setup/plugins')
 })
 
 function loadDefaults() {
