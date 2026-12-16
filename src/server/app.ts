@@ -7,7 +7,7 @@ import {
     container,
 } from '@sidekick-coder/zenith-kit/server'
 
-import { ConfigService  } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService, firstDefined  } from '@sidekick-coder/zenith-kit/shared'
 
 import MarketplaceService from './services/MarketplaceService.ts'
 import PluginService from '#server/services/PluginService.ts'
@@ -99,7 +99,16 @@ export async function createApp(options: AppOptions = {}) {
     await lifecycle.emit('register', { include: ['TrasnlatorLifecycleHook'] })
 
     // marketplace
-    const marketplace = new MarketplaceService()
+    const marketplace = new MarketplaceService({
+        logger: logger.child({ 
+            label: 'marketplace',
+            level: firstDefined(
+                config.get('app.log_level'),
+                config.get('marketplace.log_level'),
+                logger.level,
+            )
+        }),
+    })
 
     container.set(MarketplaceService, marketplace)
 

@@ -36,23 +36,13 @@ export default class MarketplaceScannerService {
             readme = await fs.promises.readFile(path.join(directory, 'README.md'), 'utf-8')
         }
 
-        let branches: PluginEntity['branches'] = []
-
-        if (zconfig.branches && Array.isArray(zconfig.branches)) {
-            branches = zconfig.branches.map(branch => ({
-                branch: branch.name || branch,
-                label: branch.label || branch.name || branch,
-                main: !!branch.main,
-            }))
-        }
-
         return {
             id: zconfig.id,
-            description: zconfig.description,
-            name: zconfig.name ?? pkg.name,
-            readme,
-            branches,
             repository: options?.repository ?? directory,
+            name: zconfig.name ?? pkg.name,
+            description: zconfig.description,
+            branches: zconfig.branches || [],
+            readme,
         }
 
     }
