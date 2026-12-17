@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { Button, Card, CardContent, CardFooter, CardHeader, CardTitle } from '@sidekick-coder/zenith-kit/components'
-import { waitForServer } from '@sidekick-coder/zenith-kit/client'
+import { ZBtn as Button, Card, CardContent, CardFooter, CardHeader, CardTitle } from '@sidekick-coder/zenith-kit/components'
+import { toast, waitForServer } from '@sidekick-coder/zenith-kit/client'
+import { sleep } from '@sidekick-coder/zenith-kit/shared'
 import Icon from '#client/components/Icon.vue'
 import Dialog from '#client/components/ui/dialog/Dialog.vue'
 import DialogContent from '#client/components/ui/dialog/DialogContent.vue'
@@ -28,6 +29,7 @@ interface MarketplaceItem {
 
 const items = ref<MarketplaceItem[]>([])
 const loading = ref(false)
+const installing = ref(false)
 const selected = reactive<Record<string, boolean>>({})
 const dialogOpen = ref(false)
 const search = ref('')
@@ -89,14 +91,21 @@ async function load() {
 onMounted(load)
 
 async function install() {
+    installing.value = true
+
     const [error] = await $fetch.try('/api/setup/plugins', {
         method: 'POST',
         data: selectedItems.value
     })
 
     if (error) {
+        installing.value = false
         return
     }
+
+    toast.success('Plugins installed successfully. Restarting server...')
+
+    await sleep(1000)
 
     waitForServer()
 }
@@ -254,7 +263,10 @@ async function install() {
                 >
                     {{ $t('Back') }}
                 </Button>
-                <Button @click="install">
+                <Button
+                    :loading="installing"
+                    @click="install"
+                >
                     {{ $t('Continue') }}
                 </Button>
             </CardFooter>
