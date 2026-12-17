@@ -2,7 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { createHash } from 'crypto'
 import { dataPath, readAndParse, serverPath } from '@sidekick-coder/zenith-kit/server'
-import { LoggerService, validator } from '@sidekick-coder/zenith-kit/shared'
+import { BaseException, LoggerService, validator } from '@sidekick-coder/zenith-kit/shared'
 import { dump } from 'js-yaml'
 import MarketplaceScannerService from './MarketplaceScannerService.ts'
 import { marketplacePluginSchema  } from '#shared/schemas/marketplacePlugin.ts'
@@ -83,6 +83,30 @@ export default class MarketplaceService {
         }
 
         return plugins
+    }
+
+    public async findByRepository(repository: string): Promise<MarketplacePluginSchema | null> {
+        const plugins = await this.list()
+
+        const plugin = plugins.find(p => p.repository === repository)
+
+        if (!plugin) {
+            throw new BaseException(`Marketplace plugin ${repository} not found`, 404)
+        }
+
+        return plugin
+    }
+
+    public async findOrFail(pluginId: string): Promise<MarketplacePluginSchema | null> {
+        const plugins = await this.list()
+
+        const plugin = plugins.find(p => p.id === pluginId)
+
+        if (!plugin) {
+            throw new BaseException(`Marketplace plugin ${pluginId} not found`, 404)
+        }
+
+        return plugin
     }
 
     public async load(): Promise<void> {
