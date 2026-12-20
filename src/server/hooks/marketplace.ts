@@ -1,7 +1,6 @@
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
-import { config, container, logger } from '@sidekick-coder/zenith-kit/server'
+import { config, container, logger, MarketplaceService } from '@sidekick-coder/zenith-kit/server'
 import { firstDefined } from '@sidekick-coder/zenith-kit/shared'
-import MarketplaceService from '#server/services/MarketplaceService.ts'
 
 export default class extends LifecycleHook {
     public aliases = ['marketplace']

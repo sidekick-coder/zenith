@@ -7,9 +7,8 @@ import {
     container,
 } from '@sidekick-coder/zenith-kit/server'
 
-import { ConfigService, firstDefined  } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService } from '@sidekick-coder/zenith-kit/shared'
 
-import MarketplaceService from './services/MarketplaceService.ts'
 import PluginService from '#server/services/PluginService.ts'
 import LoggerService from '#server/services/LoggerService.ts'
 import { defineGlobals } from '#shared/utils/defineGlobals.ts'

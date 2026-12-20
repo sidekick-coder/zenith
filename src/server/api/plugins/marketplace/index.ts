@@ -1,5 +1,5 @@
+import { marketplace  } from '@sidekick-coder/zenith-kit/server'
 import type { HttpContext } from '@sidekick-coder/zenith-kit/server'
-import marketplace from '#server/facades/marketplace.ts'
 
 export default async function({ middleware }: HttpContext) {
     await middleware('authorize', {
