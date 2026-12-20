@@ -14,6 +14,7 @@ interface Context {
     logger: LoggerService;
     head: any;
     serverRouter: any
+    httpContext: any
     [key: string]: any
 }
 
@@ -26,6 +27,7 @@ export default async function(ctx: Context) {
     container.set('RouterService', ctx.serverRouter)
     container.set('state', ctx.state || {})
     container.set('cookies', ctx.cookies)
+    container.set('HttpContext', ctx.httpContext)
 
     const cookie = new CookieMapEntity()
 

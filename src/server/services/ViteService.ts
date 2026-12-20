@@ -13,7 +13,7 @@ export interface ViteServiceOptions {
 
 export interface OnRenderOptions {
     ctx: PageRequestContextEntity
-    html: El 
+    html: El
     head: El
     body: El
 }
@@ -31,16 +31,13 @@ export default class ViteService {
         throw new NotImplemented({ app, })
     }
 
-    // public async render(ctx: PageRequestContextEntity): Promise<string> {
-    //     throw new NotImplemented({ ctx, })
-    // }
 
     public async close() {
         throw new NotImplemented()
     }
 
     public mergeResponseClient(client: ResposeClient, page: PageRequestContextEntity) {
-        const { node, browser } = client.mount()
+        const { node, browser, head } = client.mount()
 
         for (const [key, value] of node.state.entries()) {
             page.setNodeState(key, value)
@@ -55,6 +52,9 @@ export default class ViteService {
 
         page.browserContainer.loadFromRecord(browser.container.toRecord())
         page.nodeContainer.loadFromRecord(node.container.toRecord())
+
+
+        page.head.push(...head)
     }
 
     public createContext(httpContext: HttpContext): PageRequestContextEntity {
@@ -95,7 +95,7 @@ export default class ViteService {
 
     }
 
-    public async renderHtml(ctx: PageRequestContextEntity) {
+    public async renderHtml(ctx: PageRequestContextEntity, httpContext: HttpContext) {
         if (!this.render) {
             throw new BaseException('Entrypoint not loaded')
         }
@@ -110,9 +110,10 @@ export default class ViteService {
             ctx,
             html,
             head,
-            body 
+            body
         })
 
+        await emmitter.emitAndWait('client:before-render', ctx)
         await emmitter.emitAndWait('page:request:before-render', ctx)
 
         const rendered = await this.render({
@@ -124,25 +125,28 @@ export default class ViteService {
             serverRouter: router,
             logger: this.logger,
             head: ctx.head,
+            httpContext: httpContext,
         })
 
         await emmitter.emitAndWait('page:request:after-render', ctx)
+        await emmitter.emitAndWait('client:after-render', ctx)
 
         // update state
         for (const [key, value] of Object.entries(rendered.state || {})) {
             ctx.browserState.set(key, value)
         }
 
-        body
-            .child('script')
-            .attr('type', 'text/javascript')
-            .attr('defer', 'defer')
-            .attr('id', 'initial-state')
-            .html(`
+        rendered.head.push({
+            script: [{
+                type: 'text/javascript',
+                id: 'state',
+                innerHTML: `
                 window.__STATE__ = ${JSON.stringify(Object.fromEntries(ctx.browserState))};
                 window.__CONTAINER__ = ${JSON.stringify(ctx.browserContainer.toRecord())};
                 window.__CONFIG__ = ${JSON.stringify(ctx.browserConfig.toRecord())};
-            `)
+                `,
+            }],
+        })
 
         body
             .child('div')
@@ -168,7 +172,7 @@ export default class ViteService {
 
         await emmitter.emitAndWait('page:request:start', ctx)
 
-        const [error, html] = await $try(() => this.renderHtml(ctx))
+        const [error, html] = await $try(() => this.renderHtml(ctx, httpContext))
 
         if (error) {
             return this.onError(error, httpContext)

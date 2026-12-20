@@ -86,12 +86,11 @@ export default class extends LifecycleHook {
 
 
     public async register() {
-        if (import.meta.env.SSR) {
-            this.registerAdminCss()
-        }
-
-        this.registerTheme()
-
+        // if (import.meta.env.SSR) {
+        //     this.registerAdminCss()
+        // }
+        //
+        // this.registerTheme()
     }
 
 }
