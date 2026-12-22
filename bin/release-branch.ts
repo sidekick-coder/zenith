@@ -122,7 +122,7 @@ async function main(message?: string) {
             const version = pkg.version || 'unknown'
             const hashFull = (await run('git', ['rev-parse', '--short', 'HEAD'], root)).stdout.trim()
             const hash = hashFull.slice(0, 7)
-            commitMessage = `${version} (${hash})`
+            commitMessage = `${version}-${hash}`
         }
 
         await run('git', ['add', '-f', 'dist', ...files], releaseWorktree)
