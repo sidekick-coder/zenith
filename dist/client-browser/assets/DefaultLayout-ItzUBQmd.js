@@ -1,0 +1,1 @@
+import{defineComponent as e,renderSlot as t}from"vue";import{p as n}from"./index.es-CRiwvQud.js";import{i as r}from"./app-DDT1Jclv.js";var i=e({inheritAttrs:!1,__name:`DefaultLayout`,setup(e){return n({id:`zenith-styles`,rel:`stylesheet`,href:r}),(e,n)=>t(e.$slots,`default`)}});export{i as default};

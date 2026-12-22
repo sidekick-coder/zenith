@@ -1270,7 +1270,7 @@ var layout_default = class extends LifecycleHook {
 		const layout = new LayoutService();
 		layout.add({
 			id: "default",
-			component: defineAsyncComponent(() => import("./assets/DefaultLayout-D0v1egdw.js"))
+			component: defineAsyncComponent(() => import("./assets/DefaultLayout-qIFX-2m_.js"))
 		});
 		container.set(LayoutService, layout);
 		await emmitter.emitAndWait("layout:registered", { layout });
@@ -1359,8 +1359,8 @@ var router_default = class extends LifecycleHook {
 	async boot() {
 		const router = container.get(RouterService);
 		const app = container.get("app");
-		const homeRedirectPath = config.get("site.home_redirect_path", null);
-		const homePath = config.get("site.home_path", "/hello");
+		const homeRedirectPath = config.get("site.home_redirect_path", "/hello");
+		const homePath = config.get("site.home_path", null);
 		if (homeRedirectPath) router.vueRouter.addRoute({
 			path: "/",
 			redirect: homeRedirectPath

@@ -1,0 +1,1 @@
+import{createElementBlock as e,createVNode as t,defineComponent as n,openBlock as r}from"vue";import{t as i}from"./Logo-CjoSCIyn.js";var a={class:`h-full flex items-center justify-center`},o=n({__name:`index`,setup(n){return(n,o)=>(r(),e(`div`,a,[t(i,{class:`size-[8rem] bg-muted/25 text-muted-foreground/25`,"class-icon":`size-20`})]))}});export{o as default};
