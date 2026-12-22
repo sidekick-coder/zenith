@@ -24,7 +24,7 @@ export default class extends LifecycleHook {
             ],
         })
 
-        ctx.setConfigValue('ZENITH_BASE_URL', env.get('ZENITH_BASE_URL', 'http://localhost:3000'))
+        ctx.setConfigValue('ZENITH_APP_URL', env.get('ZENITH_APP_URL', 'http://localhost:3000'))
         ctx.setConfigValue('site', config.get('site', {}))
         ctx.setConfigValue('branding', config.get('branding', {}))
         // ctx.setConfigValue('setup', config.get('setup') || {})
