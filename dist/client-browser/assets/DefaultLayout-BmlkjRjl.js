@@ -1,0 +1,1 @@
+import{defineComponent as e,renderSlot as t}from"vue";import{p as n}from"./index.es-C7pJJyQI.js";import{i as r}from"./app-BNEpEEdo.js";var i=e({inheritAttrs:!1,__name:`DefaultLayout`,setup(e){return n({rel:`stylesheet`,href:r}),(e,n)=>t(e.$slots,`default`)}});export{i as default};

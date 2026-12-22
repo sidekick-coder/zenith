@@ -1,0 +1,1 @@
+import{n as e}from"./app-CIg0Gs7y.js";var t=e;export{t};

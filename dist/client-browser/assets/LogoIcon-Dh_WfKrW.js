@@ -1,0 +1,4 @@
+import{createElementBlock as e,createElementVNode as t,defineComponent as n,mergeProps as r,openBlock as i}from"vue";var a=n({inheritAttrs:!1,__name:`LogoIcon`,props:{className:{type:[Boolean,null,String,Object,Array]}},setup(n){return(a,o)=>(i(),e(`svg`,r({xmlns:`http://www.w3.org/2000/svg`,viewBox:`0 0 40 42`,class:n.className},a.$attrs),[...o[0]||=[t(`path`,{d:`M8 9
+                                  L31 9
+                                  L8 33
+                                  L31 33`,stroke:`currentColor`,"stroke-width":`4`,fill:`none`,"stroke-linecap":`round`,"stroke-linejoin":`round`},null,-1)]],16))}});export{a as t};
