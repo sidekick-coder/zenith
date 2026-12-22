@@ -10,10 +10,10 @@ import { tryCatch } from '@sidekick-coder/zenith-kit/shared'
 const execFile = promisify(execFileCallback)
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = [
+    'bin/cli.js',
+    'bin/server.js',
     'package.json',
     'package-lock.json',
-    'README.md',
-    'zenith.config.yml'
 ]
 
 async function operation<T>(label: string, action: () => Promise<T>) {
@@ -80,6 +80,7 @@ async function main(message?: string) {
             join(artifactsDirectory, 'dist'),
             { recursive: true },
         ))
+
         for (const file of files) {
             await operation(`Saving ${file}`, () => cp(join(workingDirectory, file), join(artifactsDirectory, file)))
         }
