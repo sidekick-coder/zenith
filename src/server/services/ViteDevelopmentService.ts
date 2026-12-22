@@ -2,14 +2,11 @@ import { stripVTControlCharacters } from 'util'
 import type { Application } from 'express'
 import type { ViteDevServer } from 'vite'
 import { createLogger, createServer as createViteServer } from 'vite'
-import { router, basePath, PageRequestContextEntity } from '@sidekick-coder/zenith-kit/server'
+import {  basePath } from '@sidekick-coder/zenith-kit/server'
 import { LoggerService, BaseException } from '@sidekick-coder/zenith-kit/shared'
 import type { HttpContext } from '@sidekick-coder/zenith-kit/server'
 import ViteService from './ViteService.ts'
 import type { OnRenderOptions } from './ViteService.ts'
-import El from '#server/entities/el.entity.ts'
-import emmitter from '#server/facades/emmitter.facade.ts'
-import type EntryNode from '#client/entry-node.ts'
 
 export interface ViteServiceOptions {
     debug?: boolean

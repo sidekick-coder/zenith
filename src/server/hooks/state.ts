@@ -2,6 +2,7 @@ import config from '@sidekick-coder/zenith-kit/server/facades/config'
 import emmitter from '@sidekick-coder/zenith-kit/server/facades/emmitter'
 import PageRequestContextEntity from '@sidekick-coder/zenith-kit/server/entities/PageRequestContextEntity'
 import LifecycleHook from '@sidekick-coder/zenith-kit/shared/entities/LifecycleHook'
+import { env } from '@sidekick-coder/zenith-kit/server'
 
 export default class extends LifecycleHook {
     public order = 3
@@ -23,6 +24,7 @@ export default class extends LifecycleHook {
             ],
         })
 
+        ctx.setConfigValue('ZENITH_BASE_URL', env.get('ZENITH_BASE_URL', 'http://localhost:3000'))
         ctx.setConfigValue('site', config.get('site', {}))
         ctx.setConfigValue('branding', config.get('branding', {}))
         // ctx.setConfigValue('setup', config.get('setup') || {})

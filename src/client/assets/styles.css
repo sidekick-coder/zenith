@@ -1,8 +1,11 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "./theme.css";
 
-@custom-variant dark (&:is(.dark *));
+@import "@sidekick-coder/zenith-kit/styles.css";
+
+@source "../pages";
+@source "../components";
 
 @layer base {
     * {
