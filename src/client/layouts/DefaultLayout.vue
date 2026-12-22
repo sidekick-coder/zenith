@@ -5,6 +5,7 @@ import css from '#client/assets/styles.css?url'
 defineOptions({ inheritAttrs: false, })
 
 defineLink({
+    id: 'zenith-styles',
     rel: 'stylesheet',
     href: css,
 })

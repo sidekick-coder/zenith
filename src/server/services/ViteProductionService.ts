@@ -83,6 +83,7 @@ export default class ViteProductionService extends ViteService {
             if (c.css) {
                 for (const css of c.css) {
                     links.push({
+                        id: `core-css-${css}`,
                         rel: 'stylesheet',
                         href: `/${css}`,
                     })
@@ -95,6 +96,7 @@ export default class ViteProductionService extends ViteService {
 
                     if (importedChunk) {
                         links.push({
+                            id: `core-modulepreload-${importedChunk.file}`,
                             rel: 'modulepreload',
                             href: `/${importedChunk.file}`,
                         })

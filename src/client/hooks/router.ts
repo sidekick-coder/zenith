@@ -54,8 +54,8 @@ export default class extends LifecycleHook {
         const router = container.get<RouterService>(RouterService)
         const app = container.get<App>('app')
 
-        const homeRedirectPath = config.get('site.home_redirect_path', null)
-        const homePath = config.get('site.home_path', '/hello')
+        const homeRedirectPath = config.get('site.home_redirect_path', '/hello')
+        const homePath = config.get('site.home_path', null)
 
         if (homeRedirectPath) {
             router.vueRouter.addRoute({
