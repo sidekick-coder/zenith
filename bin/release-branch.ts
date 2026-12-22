@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { CliCommand } from '@sidekick-coder/zenith-kit/server/services/CliService'
 import { tryCatch } from '@sidekick-coder/zenith-kit/shared'
+import pkg from '../package.json' with { type: 'json' }
 
 const execFile = promisify(execFileCallback)
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -115,7 +116,14 @@ async function main(message?: string) {
             ))
         }
 
-        const commitMessage = message || (await run('git', ['rev-parse', '--abbrev-ref', 'HEAD'], root)).stdout.trim()
+        let commitMessage = message 
+
+        if (!commitMessage) {
+            const version = pkg.version || 'unknown'
+            const hashFull = (await run('git', ['rev-parse', '--short', 'HEAD'], root)).stdout.trim()
+            const hash = hashFull.slice(0, 7)
+            commitMessage = `${version} (${hash})`
+        }
 
         await run('git', ['add', '-f', 'dist', ...files], releaseWorktree)
         await run('git', ['commit', '--allow-empty', '-m', commitMessage], releaseWorktree)
