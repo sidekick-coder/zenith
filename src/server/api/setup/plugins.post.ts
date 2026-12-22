@@ -1,8 +1,8 @@
 import { config, defineHandler, logger, pluginService } from '@sidekick-coder/zenith-kit/server'
 import { validator } from '@sidekick-coder/zenith-kit/shared'
 import { set } from 'lodash-es'
+import { marketplacePluginSchema } from '@sidekick-coder/zenith-kit/shared'
 import server from '#server/facades/server.facade.ts'
-import { marketplacePluginSchema } from '#shared/schemas/marketplacePlugin.ts'
 
 export default defineHandler(async ({ body }) => {
     const plugins = validator.validate(body, v => v.extras.array(marketplacePluginSchema()))

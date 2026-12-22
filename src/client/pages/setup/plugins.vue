@@ -30,7 +30,10 @@ interface MarketplaceItem {
 const items = ref<MarketplaceItem[]>([])
 const loading = ref(false)
 const installing = ref(false)
-const selected = reactive<Record<string, boolean>>({})
+const selected = reactive<Record<string, boolean>>({
+    'https://github.com/sidekick-coder/zenith-plugin-admin.git': true,
+    'https://github.com/sidekick-coder/zenith-plugin-design.git': true,
+})
 const dialogOpen = ref(false)
 const search = ref('')
 const dialogPage = ref(1)
@@ -84,8 +87,11 @@ async function load() {
     items.value = response
 
     for (const item of items.value) {
-        selected[item.repository] = item.repository.endsWith('/zenith-plugin-admin.git')
+        selected[item.repository] = false
     }
+
+    selected['https://github.com/sidekick-coder/zenith-plugin-admin.git'] = true
+    selected['https://github.com/sidekick-coder/zenith-plugin-design.git'] = true
 }
 
 onMounted(load)
@@ -102,10 +108,6 @@ async function install() {
         installing.value = false
         return
     }
-
-    toast.success('Plugins installed successfully. Restarting server...')
-
-    await sleep(1000)
 
     waitForServer()
 }
