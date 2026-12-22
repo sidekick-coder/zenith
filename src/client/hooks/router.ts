@@ -45,6 +45,7 @@ export default class extends LifecycleHook {
         router.addSource({
             files: import.meta.glob<any>('../pages/**/*.vue',),
             strip: ['pages'],
+            layout: 'default',
             exclude: ['/admin', '/auth'],
         })
     }

@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { ZComponent } from '@sidekick-coder/zenith-kit/components'
-import { defineLink } from '@sidekick-coder/zenith-kit/client'
 import Logo from '#client/components/Logo.vue'
-import css from '#client/assets/styles.css?url'
-
-defineLink({
-    id: 'zenith-styles',
-    rel: 'stylesheet',
-    href: css,
-})
 </script>
 
 <template>

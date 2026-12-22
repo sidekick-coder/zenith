@@ -1,10 +1,16 @@
 import { LifecycleHook } from '@sidekick-coder/zenith-kit/shared'
 import { LayoutService, container, emmitter, router } from '@sidekick-coder/zenith-kit/client'
+import { defineAsyncComponent } from 'vue'
 
 export default class extends LifecycleHook {
     public order = 11
     public async register(): Promise<void> {
         const layout = new LayoutService()
+
+        layout.add({
+            id: 'default',
+            component: defineAsyncComponent(() => import('#client/layouts/DefaultLayout.vue')),
+        })
 
         container.set(LayoutService, layout)
 
