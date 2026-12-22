@@ -12,6 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = [
     'bin/cli.js',
     'bin/server.js',
+    'loader.js',
     'package.json',
     'package-lock.json',
 ]
