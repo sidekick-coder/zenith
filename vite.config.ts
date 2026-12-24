@@ -43,6 +43,7 @@ export default defineConfig(() => {
         publicDir: path.resolve(import.meta.dirname, 'src/client/public'),
         server: {
             allowedHosts,
+            fs: { strict: false, },
             watch: {
                 ignored: [
                     '**/dist',
