@@ -4,10 +4,13 @@ import { LoggerService } from '@sidekick-coder/zenith-kit/shared'
 export default class PluginService {
     public debug: boolean
     public logger: LoggerService
+    public imports: Record<string, any> = {}
 
     constructor() {
         this.logger = new LoggerService()
         this.debug = false
+
+        this.imports = import.meta.glob('../.plugins/*.ts')
     }
 
     public static create() {
@@ -79,8 +82,22 @@ export default class PluginService {
     }
 
     public async loadPluginServerEntryDevelopmentMode(plugin: any) {
-        const mod = await import(`../.plugins/${plugin.id}.ts`)
+        const key = `../.plugins/${plugin.id}.ts`
+        const importFn = this.imports[key]
+
+        if (!importFn) {
+            this.logger.error('plugin entrypoint not found', {
+                pluginId: plugin.id,
+                directory: plugin.directory,
+                entry: key
+            })
+            return
+        }
+
+        const mod = await importFn()
+
         const fn = mod.default || mod
+
         const filename = mod.__filename
 
         plugin.entry = filename
@@ -93,7 +110,6 @@ export default class PluginService {
         const entries = container.get<any[]>('plugin:entries')
 
         for await (const e of entries) {
-
             if (e.developmentMode) {
                 await this.loadPluginServerEntryDevelopmentMode(e)
                 continue

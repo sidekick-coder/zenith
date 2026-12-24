@@ -194,6 +194,7 @@ export default class PluginService extends BasePluginService {
 
         // implement on parent
         const plugins = await this.repository.findMany({ enabled: true })
+        const loaded = [] as PluginEntity[]
 
         for await (const plugin of plugins) {
             if (plugin.developmentMode && !env.development) {
@@ -208,11 +209,13 @@ export default class PluginService extends BasePluginService {
 
             await this.loadPluginServerEntry(plugin)
             await this.loadPluginClientEntry(plugin)
+
+            loaded.push(plugin)
         }
 
-        emmitter.on('page:request:start', c => this.onPageRequestStart(c, plugins))
-        emmitter.on('http:registered', c => this.onHttpRegistered(c, plugins))
+        emmitter.on('page:request:start', c => this.onPageRequestStart(c, loaded))
+        emmitter.on('http:registered', c => this.onHttpRegistered(c, loaded))
 
-        await emmitter.emitAndWait('plugins:loaded', { plugins })
+        await emmitter.emitAndWait('plugins:loaded', { plugins: loaded })
     }
 }
