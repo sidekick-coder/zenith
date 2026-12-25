@@ -31,17 +31,30 @@ emmitter.emit('user:created', { user: { id: 1, name: 'Alice' } });
 
 ## EventContract 
 
-The `EventContract` interface is a helper to define the types of events and their payloads. It is a mapping of event names to their payload types.
+This interface is used to extend and declare emmitted events and their payload types
 
-But the event names are not limited to the keys of `EventContract`. 
+Plugins can extend this interface to declare their own events and payload types, allowing for type-safe event handling throughout their code.
 
-You can emit and listen to any string event name, but using `EventContract` allows you to have type safety and autocompletion for your events.
-
-Also you can extend the `EventContract` interface in your own code to add custom events and their payload types.
+To use it you just need to create a `zenith-env.d.ts` file in your plugin source code and extend the `EventContract` interface.
 
 ```ts
-// src/server/contracts/events.ts
+export {}
+
+// src/server/zenith-env.d.ts
 declare module '@sidekick-coder/zenith/server' {
+    export interface EventContract {
+        'order:placed': { orderId: number; userId: number };
+    }
+}
+```
+
+For client side you just use the client side context
+
+```ts
+export {}
+
+// src/client/zenith-env.ts
+declare module '@sidekick-coder/zenith/client' {
     export interface EventContract {
         'order:placed': { orderId: number; userId: number };
     }
