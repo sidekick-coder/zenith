@@ -83,6 +83,39 @@ router.add({
 })
 ```
 
+## Defining handlers
+
+`defineHandler(handler)`
+
+This is a util to help create a route handler with a type-safe HTTP context.
+
+> This util only returns a handler function, it does not register it. You need
+> to register it with `router.add` or `router.addSource`.
+
+```ts
+import { defineHandler } from '@sidekick-coder/zenith-kit/server';
+
+const definition = defineHandler(async ({ params }) => {
+    return { id: params.id };
+});
+```
+
+For direct registration, pass the returned handler to `router.add()`:
+
+```ts
+import { defineHandler } from '@sidekick-coder/zenith-kit/server';
+
+const definition = defineHandler(async ({ params }) => {
+    return { id: params.id };
+});
+
+router.add({
+    path: '/api/items/:id',
+    method: 'GET',
+    handler: definition,
+});
+```
+
 ## File patterns
 
 Route paths are generated from route file names.
