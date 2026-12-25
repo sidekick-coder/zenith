@@ -43,6 +43,10 @@ guides.push({
             link: '/development/create-plugin'
         },
         {
+            text: 'Basics',
+            link: '/development/basics'
+        },
+        {
             text: 'Folder Structure',
             link: '/development/folder-structure'
         },
