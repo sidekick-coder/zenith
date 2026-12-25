@@ -77,6 +77,10 @@ guides.push({
             link: '/features/migrations'
         },
         {
+            text: 'Repositories',
+            link: '/features/repositories'
+        },
+        {
             text: 'Shell',
             link: '/features/shell'
         },
