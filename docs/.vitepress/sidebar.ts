@@ -106,6 +106,10 @@ guides.push({
             link: '/development/build'
         },
         {
+            text: 'Deploy',
+            link: '/development/deploy'
+        },
+        {
             text: 'CLI',
             link: '/development/cli'
         }
