@@ -99,23 +99,6 @@ const sidebar: DefaultTheme.SidebarItem[] = [
             },
         ]
     },
-    {
-        text: 'Router',
-        items: [
-            {
-                text: 'Router',
-                link: '/router/router'
-            },
-            {
-                text: 'Route files',
-                link: '/router/routes-files'
-            },
-            {
-                text: 'Route FS routing',
-                link: '/router/routes-fs-routing'
-            },
-        ]
-    },
 ]
 
 export default sidebar

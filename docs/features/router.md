@@ -1,9 +1,93 @@
 # Router
 
+Router is a service responsible for managing server and client routes
+
+On the server side it will manage the API routes 
+
+```ts
+router.add({
+    path: '/api/myplugin/health',
+    method: 'GET',
+    handler: async (context) => {
+        return { status: 'ok' };
+    },
+});
+```
+On client side it will manage the Vue pages
+
+```ts
+router.add({
+    path: '/myplugin',
+    component: () => import('./pages/myplugin.vue'),
+});
+```
+
+> [!WARNING]
+> Remember to always call methods after the `router` service is registered, otherwise you may face errors
+
+```ts 
+
+emmitter.on('router:registered', ({ router }) => {
+    // router is safe to use
+})
+
+```
+
+## Simple usage
+
+### Server
+
+Use `router.add()` to register a single server route directly. Provide the
+route `path`, HTTP `method`, and request `handler`.
+
+```ts
+router.add({
+    path: '/api/health',
+    method: 'GET',
+    handler: async () => {
+        return { status: 'ok' };
+    },
+});
+```
+
+The handler receives the HTTP context when the route is executed.
+
+### Client
+
+Use `router.addRoute()` to register a single Vue route. Provide the route
+`path` and the Vue component to render.
+
+```ts
+router.add({
+    path: '/myplugin',
+    component: () => import('./pages/myplugin.vue'),
+});
+```
+
+> under the hood, this are just vue-router routes, so you can use all the vue-router features like `props`, `children`, `redirect`, etc...
+
+using parent and children routes
+
+```ts
+router.add({
+    name: 'parent',
+    path: '/parent',
+    component: ParentComponent,
+    children: []
+})
+
+router.add({
+    parent: 'parent',
+    path: '/parent/child',
+    component: ChildComponent,
+})
+```
+
 ## File patterns
 
-Route paths are generated from route file names. Use `router.addFile()` to
-register an individual server route and verify how its file name maps to a URL.
+Route paths are generated from route file names.
+
+Use `router.addFile()` to register an individual server route and verify how its file name maps to a URL.
 
 ### Server
 
