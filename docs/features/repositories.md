@@ -109,3 +109,52 @@ The repository reads and writes the array at `app.settings` and provides common
 methods such as `findMany`, `findById`, `paginate`, `create`, `createMany`,
 `updateById`, and `deleteById`. Override `query` when the repository needs
 custom filtering or option handling.
+
+## RepositoryContract
+
+Extend `RepositoryContract` to add a typed namespace for a plugin's
+repositories. Put the module augmentation in
+`src/server/zenith-env.d.ts`:
+
+```ts
+import type ItemRepository from './repositories/ItemRepository.ts';
+
+export interface MyPluginRepositoryRegistry {
+    items: ItemRepository;
+}
+
+declare module '@sidekick-coder/zenith-kit/server' {
+    interface RepositoryContract {
+        myplugin: MyPluginRepositoryRegistry;
+    }
+}
+```
+
+Register an object that matches the declared namespace with the repository
+registry:
+
+```ts
+import { 
+    database, 
+    defineListener, 
+    services 
+} from '@sidekick-coder/zenith-kit/server';
+import ItemRepository from './repositories/ItemRepository.ts';
+import type { MyPluginRepositoryRegistry } from './zenith-env.d.ts';
+
+export default defineListener('services:registered', ({ services }) => {
+    const repositories: MyPluginRepositoryRegistry = {
+        items: new ItemRepository(database),
+    };
+
+    services.repositories.register('myplugin', repositories);
+});
+```
+
+The repository facade is then type-safe for consumers:
+
+```ts
+import { repositories } from '@sidekick-coder/zenith-kit/server';
+
+const item = await repositories.myplugin.items.findByIdOrFail(id);
+```
