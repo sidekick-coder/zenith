@@ -9,6 +9,10 @@ const nav: DefaultTheme.NavItem[] = [
         text: 'References',
         link: '/references/database-repository'
     },
+    {
+        text: 'Marketplace',
+        link: '/marketplace'
+    },
 ]
 
 export default nav
