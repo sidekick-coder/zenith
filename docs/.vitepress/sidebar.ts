@@ -32,15 +32,15 @@ guides.push({
 })
 
 guides.push({
-    text: 'Plugins',
+    text: 'Development',
     items: [
         {
             text: 'Introduction',
-            link: '/plugins/introduction'
+            link: '/development/introduction'
         },
         {
             text: 'Creating a Plugin',
-            link: '/plugins/creating-a-plugin'
+            link: '/development/creating-a-plugin'
         },
     ]
 })
