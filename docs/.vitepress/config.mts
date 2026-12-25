@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { guidesSidebar } from './guidesSidebar.ts'
-import { nav } from './nav.ts'
+import sidebar from './sidebar.ts'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -17,14 +16,7 @@ export default defineConfig({
         root: {
             label: 'English',
             lang: 'en',
-            themeConfig: {
-                nav,
-                sidebar: {
-                    '/guides/': guidesSidebar,
-                    // '/core/': coreSidebar,
-                    // '/modules/': modulesSidebar,
-                },
-            }
+            themeConfig: { sidebar, }
         },
     },
     themeConfig: {

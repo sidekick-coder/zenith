@@ -1,14 +1,32 @@
 import type { DefaultTheme } from 'vitepress'
 
-export const guidesSidebar: DefaultTheme.SidebarItem[] = [
+
+const sidebar: DefaultTheme.SidebarItem[] = [
     {
         text: 'Introduction',
         items: [
             {
-                text: 'What is it?',
-                link: '/guides/introduction/what-is-it'
-            }
+                text: 'About',
+                link: '/about'
+            },
         ]
+    },
+    {
+        text: 'Installation',
+        items: [
+            {
+                text: 'Docker',
+                link: '/installation/docker'
+            },
+            {
+                text: 'Desktop',
+                link: '/installation/desktop'
+            },
+            {
+                text: 'Source',
+                link: '/installation/source'
+            },
+        ],
     },
     {
         text: 'Plugins',
@@ -22,23 +40,6 @@ export const guidesSidebar: DefaultTheme.SidebarItem[] = [
                 link: '/guides/plugins/creating-a-plugin'
             },
         ]
-    },
-    {
-        text: 'Installation',
-        items: [
-            {
-                text: 'Docker',
-                link: '/guides/installation/docker'
-            },
-            {
-                text: 'Setup',
-                link: '/guides/installation/setup'
-            },
-            {
-                text: 'Source Code',
-                link: '/guides/installation/source-code'
-            },
-        ],
     },
     {
         text: 'Core',
@@ -142,3 +143,5 @@ export const guidesSidebar: DefaultTheme.SidebarItem[] = [
         ]
     }
 ]
+
+export default sidebar
