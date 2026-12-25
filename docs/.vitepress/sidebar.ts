@@ -40,8 +40,20 @@ guides.push({
         },
         {
             text: 'Creating a Plugin',
-            link: '/development/creating-a-plugin'
+            link: '/development/create-plugin'
         },
+        {
+            text: 'Folder Structure',
+            link: '/development/folder-structure'
+        },
+        {
+            text: 'Building for Production',
+            link: '/development/build'
+        },
+        {
+            text: 'Zenith CLI',
+            link: '/development/cli'
+        }
     ]
 })
 
