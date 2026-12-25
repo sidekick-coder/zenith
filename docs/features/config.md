@@ -1,11 +1,12 @@
 # Config 
 
-Config is a service to define and retrive configuration values used change behavior of the app, some usage examples are like feature flags, site colors, API keys, etc...
+Config is a service to get and set values used change behavior of the app, some usage examples are like feature flags, site colors, API keys, etc...
 
-They are stored in a persistent storage defined by the user that can be `JSON files`, `YAML files` or a `S3 Bucket`.
+They are stored in a persistent storage  on `$DATA_PATH/config` folder
 
 ```ts 
 import { config } from '@sidekick-coder/zenith-kit/server'
+
 // or for client side
 import { config } from '@sidekick-coder/zenith-kit/client'
 ```
@@ -17,7 +18,8 @@ import { config } from '@sidekick-coder/zenith-kit/client'
 You can get method to retrieve a config value by key, Keys support dot-notation for nested values.
 
 ```ts
-const site = config.get('site') // return config/site.json content as an object
+// return site.yml content as an object
+const site = config.get('site') 
 const name = site.name 
 // or 
 const name = config.get('site.name') // both return the same value
@@ -26,7 +28,8 @@ const name = config.get('site.name') // both return the same value
 Use `set()` to create or update config values. This works on both server and client, but only the server version will persist changes.
 
 ```ts
-config.set('site.name', 'Zenith') // updates site.json with { name: 'Zenith' }
+ // updates site.yml with { name: 'Zenith' }
+config.set('site.name', 'Zenith')
 ```
 
 ## Custom config 

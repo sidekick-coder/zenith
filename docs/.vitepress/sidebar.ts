@@ -42,57 +42,36 @@ const sidebar: DefaultTheme.SidebarItem[] = [
         ]
     },
     {
-        text: 'Core',
+        text: 'Features',
         items: [
             {
                 text: 'Container',
-                link: '/guides/core/container'
+                link: '/features/container'
+            },
+            {
+                text: 'Config',
+                link: '/features/config'
             },
             {
                 text: 'Logger',
-                link: '/guides/core/logger'
+                link: '/features/logger'
             },
             {
                 text: 'Events',
-                link: '/guides/core/events'
-            },
-            {
-                text: 'Drive',
-                link: '/guides/core/drive'
-            },
-            {
-                text: 'Scheduler',
-                link: '/guides/core/scheduler'
+                link: '/features/events'
             },
             {
                 text: 'Shell',
-                link: '/guides/core/shell'
+                link: '/features/shell'
             },
             {
                 text: 'Encrypt',
-                link: '/guides/core/encrypt'
+                link: '/features/encrypt'
             },
             {
                 text: 'Hasher',
-                link: '/guides/core/hasher'
+                link: '/features/hasher'
             },
-        ]
-    },
-    {
-        text: 'Config',
-        items: [
-            {
-                text: 'Config',
-                link: '/guides/config/config'
-            },
-            {
-                text: 'Config FS',
-                link: '/guides/config/config-fs'
-            },
-            {
-                text: 'Config S3',
-                link: '/guides/config/config-s3'
-            }
         ]
     },
     {
