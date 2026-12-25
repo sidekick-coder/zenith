@@ -33,11 +33,11 @@ const sidebar: DefaultTheme.SidebarItem[] = [
         items: [
             {
                 text: 'Introduction',
-                link: '/guides/plugins/introduction'
+                link: '/plugins/introduction'
             },
             {
                 text: 'Creating a Plugin',
-                link: '/guides/plugins/creating-a-plugin'
+                link: '/plugins/creating-a-plugin'
             },
         ]
     },
@@ -79,19 +79,19 @@ const sidebar: DefaultTheme.SidebarItem[] = [
         items: [
             {
                 text: 'Database',
-                link: '/guides/database/database'
+                link: '/database/database'
             },
             {
                 text: 'Migrations',
-                link: '/guides/database/migrations'
+                link: '/database/migrations'
             },
             {
                 text: 'Database repository',
-                link: '/guides/database/database-repository'
+                link: '/database/database-repository'
             },
             {
                 text: 'User repository',
-                link: '/guides/database/user-repository'
+                link: '/database/user-repository'
             },
         ]
     },
@@ -100,27 +100,18 @@ const sidebar: DefaultTheme.SidebarItem[] = [
         items: [
             {
                 text: 'Router',
-                link: '/guides/router/router'
+                link: '/router/router'
             },
             {
                 text: 'Route files',
-                link: '/guides/router/routes-files'
+                link: '/router/routes-files'
             },
             {
                 text: 'Route FS routing',
-                link: '/guides/router/routes-fs-routing'
+                link: '/router/routes-fs-routing'
             },
         ]
     },
-    {
-        text: 'Dashboards',
-        items: [
-            {
-                text: 'Dashboards',
-                link: '/guides/dashboard/intro'
-            },
-        ]
-    }
 ]
 
 export default sidebar
