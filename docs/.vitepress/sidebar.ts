@@ -61,6 +61,10 @@ const sidebar: DefaultTheme.SidebarItem[] = [
                 link: '/features/events'
             },
             {
+                text: 'Router',
+                link: '/features/router'
+            },
+            {
                 text: 'Shell',
                 link: '/features/shell'
             },
