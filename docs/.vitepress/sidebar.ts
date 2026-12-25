@@ -31,35 +31,6 @@ guides.push({
     ]
 })
 
-guides.push({
-    text: 'Development',
-    items: [
-        {
-            text: 'Introduction',
-            link: '/development/introduction'
-        },
-        {
-            text: 'Creating a Plugin',
-            link: '/development/create-plugin'
-        },
-        {
-            text: 'Basics',
-            link: '/development/basics'
-        },
-        {
-            text: 'Folder Structure',
-            link: '/development/folder-structure'
-        },
-        {
-            text: 'Building for Production',
-            link: '/development/build'
-        },
-        {
-            text: 'Zenith CLI',
-            link: '/development/cli'
-        }
-    ]
-})
 
 guides.push({
     text: 'Features',
@@ -108,6 +79,36 @@ guides.push({
             text: 'Hasher',
             link: '/features/hasher'
         },
+    ]
+})
+
+guides.push({
+    text: 'Development',
+    items: [
+        {
+            text: 'Introduction',
+            link: '/development/introduction'
+        },
+        {
+            text: 'Creating a Plugin',
+            link: '/development/create-plugin'
+        },
+        {
+            text: 'Basics',
+            link: '/development/basics'
+        },
+        // {
+        //     text: 'Folder Structure',
+        //     link: '/development/folder-structure'
+        // },
+        {
+            text: 'Building',
+            link: '/development/build'
+        },
+        {
+            text: 'CLI',
+            link: '/development/cli'
+        }
     ]
 })
 

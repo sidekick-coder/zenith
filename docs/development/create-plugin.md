@@ -41,7 +41,7 @@ ZENITH_PLUGIN=../zenith-plugin-admin:../zenith-plugin-design
 Then you can start the development server with the following command
 
 ```sh
-npm run dev  # alias to npx zenith serve
+npm run dev  # alias to npx zenith-server
 ```
 
 You can already open the zenith in your browser at `http://localhost:3000` and make the setup normally
