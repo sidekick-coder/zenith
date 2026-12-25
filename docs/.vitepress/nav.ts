@@ -1,18 +1,14 @@
-export const nav = [
-    {
-        text: 'Home',
-        link: '/'
-    },
+import type { DefaultTheme } from 'vitepress'
+
+const nav: DefaultTheme.NavItem[] = [
     {
         text: 'Guides',
-        link: '/guides/installation/docker'
+        link: '/about'
     },
-    // {
-    //     text: 'Core',
-    //     link: '/core/introduction'
-    // },
-    // {
-    //     text: 'Modules',
-    //     link: '/modules/introduction'
-    // },
+    {
+        text: 'References',
+        link: '/references/database-repository'
+    },
 ]
+
+export default nav
