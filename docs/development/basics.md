@@ -70,3 +70,32 @@ modules and Node-only APIs must not be imported from this entrypoint.
 Keep server-only and client-only code in their respective directories. Shared
 types and utilities can be imported from a common `shared` directory when they
 do not depend on a runtime-specific API.
+
+## Versioning
+
+Plugins are distributed as Git repositories.
+
+The repository contains the plugin metadata and the built `dist` directory used
+by Zenith in production.
+
+The selected branch or commit identifies the plugin version.
+
+Installing a plugin clones its repository:
+
+```sh
+git clone --branch release https://example.com/myplugin.git plugins/myplugin
+```
+
+Updating an installed plugin fetches new commits from the remote repository:
+
+```sh
+git -C plugins/myplugin fetch origin
+git -C plugins/myplugin switch release
+git -C plugins/myplugin pull --ff-only
+```
+
+Because versions are Git commits, the plugin can be pinned to a specific
+commit when a stable deployment is required.
+
+Fetching updates the local repository history without changing the checked-out
+version until the desired branch or commit is selected.
