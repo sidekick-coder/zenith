@@ -2,8 +2,8 @@
 layout: home
 hero:
   name: Zenith
-  text: Plugin based engine to build apps
-  tagline: Build your app with powerful plugins and a modern developer experience.
+  text: Engine to build apps
+  tagline: A plugin based engine to build your app.
   actions:
     - theme: brand
       text: Get Started
@@ -12,27 +12,27 @@ hero:
       text: GitHub
       link: https://github.com/sidekick-coder/zenith
 features:
-  - title: Dashboard
-    details: Ready to use and customizable dashboard.
+  - title: Plugin-first architecture
+    details: Compose apps from reusable plugins.
 
-  - title: Auth & Permissions
-    details: Built-in user management and access control.
+  - title: Full-stack extensions
+    details: Ship server and client features together.
 
-  - title: Plugins
-    details: Easily extend functionality with reusable plugins.
+  - title: Type-safe development
+    details: Build with TypeScript and Vue.
 
-  - title: Scheduler
-    details: Built-in task scheduling for background jobs.
+  - title: Database ownership
+    details: Own schemas, migrations, and repositories.
 
-  - title: Queues
-    details: Manage background tasks with a powerful queue system.
+  - title: Composable services
+    details: Share services and facades between plugins.
 
-  - title: Mail
-    details: Integrated email sending capabilities.
+  - title: Easy updates
+    details: Update plugins through Git.
 
-  - title: Drive
-    details: Local or s3 compatible file storage support.
+  - title: Ready-to-use foundations
+    details: Add auth, storage, queues, mail, and more.
 
-  - title: Docker
-    details: Docker friendly for easy deployment and development.
+  - title: Flexible deployment
+    details: Deploy with Git, bundles, or Docker.
 ---
