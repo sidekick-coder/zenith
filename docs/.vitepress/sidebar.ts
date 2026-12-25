@@ -65,6 +65,14 @@ const sidebar: DefaultTheme.SidebarItem[] = [
                 link: '/features/router'
             },
             {
+                text: 'Database',
+                link: '/features/database'
+            },
+            {
+                text: 'Migrations',
+                link: '/features/migrations'
+            },
+            {
                 text: 'Shell',
                 link: '/features/shell'
             },
@@ -81,14 +89,6 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     {
         text: 'Database',
         items: [
-            {
-                text: 'Database',
-                link: '/database/database'
-            },
-            {
-                text: 'Migrations',
-                link: '/database/migrations'
-            },
             {
                 text: 'Database repository',
                 link: '/database/database-repository'

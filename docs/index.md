@@ -7,7 +7,7 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /guides/introduction/what-is-it
+      link: /about
     - theme: alt
       text: GitHub
       link: https://github.com/sidekick-coder/zenith

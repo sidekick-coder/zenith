@@ -35,11 +35,11 @@ container.set(MyService, new MyService())
 
 But this may cause issues when minifying the code, since internally the container uses the class name as the key, and minification may change the class name.
 
-To fix this you can set a `__container_entry_key ` property on the class, which will be used as the key instead of the class name.
+To fix this you can set a `__container_key ` property on the class, which will be used as the key instead of the class name.
 
 ```ts
 class MyService {
-    static __container_entry_key = "MyService"
+    public static __container_key = "MyService"
 }
 
 container.set(MyService, new MyService())
