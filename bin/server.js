@@ -40,6 +40,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 /** @type {import('child_process').ChildProcess} */
 let child = null
+let reloadPromise = null
 
 async function start() {
     const execArgv = []
@@ -69,7 +70,7 @@ async function start() {
     child.on('message', (message) => {
         if (message === 'server-restart') {
             logger.info('server requested restart, reloading...')
-            reload()
+            void reload().catch(() => {})
         }
     })
 }
@@ -79,13 +80,13 @@ async function stop() {
 
     const current = child
 
-    await new Promise((resolve) => {
+    await new Promise((resolve, reject) => {
         current.send({ type: 'shutdown' })
 
         const timeout = setTimeout(() => {
-            logger.warn('Server process did not exit in time, ending watching...')
-
-            process.exit(1)
+            logger.error('Server process did not exit in time during reload.')
+            current.kill('SIGTERM')
+            reject(new Error('Server process did not exit in time during reload.'))
         }, 15000)
 
         current.once('exit', () => {
@@ -100,9 +101,25 @@ async function stop() {
 }
 
 async function reload() {
-    await stop()
+    if (reloadPromise) {
+        return reloadPromise
+    }
 
-    await start()
+    reloadPromise = (async () => {
+        logger.info('Reloading server...')
+        await stop()
+        await start()
+        logger.info('Server reload completed.')
+    })()
+
+    try {
+        await reloadPromise
+    } catch (error) {
+        logger.error('Server reload failed:', error)
+        throw error
+    } finally {
+        reloadPromise = null
+    }
 }
 
 function kill() {
