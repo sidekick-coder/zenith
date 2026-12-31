@@ -1,6 +1,6 @@
 import { renderToString, ssrRenderComponent, ssrRenderSuspense, ssrRenderVNode } from "vue/server-renderer";
 import { createHead } from "@unhead/vue/server";
-import { ConfigService, CookieMapEntity, LifecycleHook, LoggerService, tryCatch } from "@sidekick-coder/zenith-kit/shared";
+import { ConfigService, CookieMapEntity, LifecycleHook, LoggerService, firstDefined, tryCatch } from "@sidekick-coder/zenith-kit/shared";
 import { EmmitterService, FetchNodeService, FetchService, IconService, LayoutService, LifecycleService, MenuService, RouterService, ServiceRegistry, ToastService, config, container, defineTheme, emmitter, layout, logger, router, themeToCss } from "@sidekick-coder/zenith-kit/client";
 import { createBlock, createCommentVNode, createSSRApp, createVNode, defineAsyncComponent, defineComponent, mergeProps, openBlock, ref, resolveComponent, resolveDynamicComponent, shallowRef, unref, useSSRContext, withAsyncContext, withCtx } from "vue";
 import { Toaster, toast as toast$1 } from "vue-sonner";
@@ -208,9 +208,9 @@ var AppLifecycleHook = class extends LifecycleHook {
 	}
 };
 // node_modules/@sidekick-coder/zenith-kit/dist/components/styles.css?url
-var styles_default$1 = "/assets/styles-CodUhqoe.css";
+var styles_default$1 = "/assets/styles-CgYGp3B_.css";
 // src/client/assets/styles.css?url
-var styles_default = "/assets/styles-BgfJQ6vc.css";
+var styles_default = "/assets/styles-DSEntscA.css";
 // src/client/themes/amber.ts
 var amber_default = defineTheme({
 	background: "#fffbeb",
@@ -1455,22 +1455,15 @@ var ToastHook = class extends LifecycleHook {
 		container.set(ToastService, toast);
 	}
 };
-// \0rolldown_dynamic_import_helper.js
-var _rolldown_dynamic_import_helper_default = (glob, path, segments) => {
-	const query = path.lastIndexOf("?");
-	const v = glob[query === -1 || query < path.lastIndexOf("/") ? path : path.slice(0, query)];
-	if (v) return typeof v === "function" ? v() : Promise.resolve(v);
-	return new Promise((_, reject) => {
-		(typeof queueMicrotask === "function" ? queueMicrotask : setTimeout)(reject.bind(null, /* @__PURE__ */ new Error("Unknown variable dynamic import: " + path + (path.split("/").length !== segments ? ". Note that variables only represent file names one level deep." : ""))));
-	});
-};
 // src/client/services/PluginService.ts
 var PluginService = class PluginService {
 	debug;
 	logger;
+	imports = {};
 	constructor() {
 		this.logger = new LoggerService();
 		this.debug = false;
+		this.imports = /* #__PURE__ */ Object.assign({});
 	}
 	static create() {
 		return new PluginService();
@@ -1517,7 +1510,17 @@ var PluginService = class PluginService {
 		await this.loadPluginEntry(fn, plugin);
 	}
 	async loadPluginServerEntryDevelopmentMode(plugin) {
-		const mod = await _rolldown_dynamic_import_helper_default(/* #__PURE__ */ Object.assign({}), `../.plugins/${plugin.id}.ts`, 3);
+		const key = `../.plugins/${plugin.id}.ts`;
+		const importFn = this.imports[key];
+		if (!importFn) {
+			this.logger.error("plugin entrypoint not found", {
+				pluginId: plugin.id,
+				directory: plugin.directory,
+				entry: key
+			});
+			return;
+		}
+		const mod = await importFn();
 		const fn = mod.default || mod;
 		plugin.entry = mod.__filename;
 		await this.loadPluginEntry(fn, plugin);
@@ -1585,21 +1588,17 @@ async function createApp(options) {
 		"./hooks/theme.ts": theme_exports,
 		"./hooks/toast.ts": toast_exports
 	}));
-	const emmiter = new EmmitterService({
-		debug: config.getOne([
-			"emmitter.debug",
-			"app.debug",
-			"debug"
-		], false),
-		logger: logger.child({ label: "emmitter" })
-	});
+	const emmiter = new EmmitterService({ logger: logger.child({
+		label: "emmitter",
+		level: firstDefined(config.get("emmitter.log_level"), config.get("app.log_level"), config.get("log_level"))
+	}) });
 	container.set(ConfigService, config).set(LifecycleService, lifecycle).set(LoggerService, logger).set(EmmitterService, emmiter);
 	await PluginService.create().setDebug(config.getOne([
 		"plugins.debug",
 		"app.debug",
 		"debug"
 	], false)).setLogger(logger.child({ label: "plugins" })).load();
-	await emmiter.emitAndWait("plugins:loaded", { plugins: PluginService });
+	await emmiter.emit("plugins:loaded", { plugins: PluginService });
 	await lifecycle.emit([
 		"register",
 		"load",
