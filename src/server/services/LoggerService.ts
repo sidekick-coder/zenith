@@ -169,7 +169,10 @@ export default class LoggerService extends BaseService {
         return new winston.transports.File({
             filename,
             level,
-            format: winston.format.json(),
+            format: winston.format.combine(
+                winston.format.timestamp(),
+                winston.format.json()
+            ),
         })
     }
 
