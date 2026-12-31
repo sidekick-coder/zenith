@@ -7,7 +7,7 @@ import {
     container,
 } from '@sidekick-coder/zenith-kit/server'
 
-import { ConfigService } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService, firstDefined } from '@sidekick-coder/zenith-kit/shared'
 
 import PluginService from '#server/services/PluginService.ts'
 import LoggerService from '#server/services/LoggerService.ts'
@@ -68,8 +68,14 @@ export async function createApp(options: AppOptions = {}) {
 
     // emmitter
     const emmiter = new EmmitterService({
-        debug: config.getOne(['emmitter.debug', 'app.debug'], false),
-        logger: logger.child({ label: 'emmitter' }),
+        logger: logger.child({
+            label: 'emmitter',
+            level: firstDefined(
+                config.get('emmitter.log_level'),
+                config.get('app.log_level'),
+                config.get('log_level'),
+            ) 
+        }),
     })
 
     container.set(EmmitterService, emmiter)

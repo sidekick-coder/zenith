@@ -1,5 +1,5 @@
 import { container, LifecycleService, EmmitterService, RouterService } from '@sidekick-coder/zenith-kit/client'
-import { ConfigService, LoggerService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
+import { ConfigService, firstDefined, LoggerService, tryCatch } from '@sidekick-coder/zenith-kit/shared'
 import type { App } from 'vue'
 import PluginService from './services/PluginService.ts'
 import { defineGlobals } from '#shared/utils/defineGlobals.ts'
@@ -31,8 +31,14 @@ export async function createApp(options: AppOptions) {
     lifecycle.addImports(import.meta.glob('./hooks/*.ts', { eager: true }))
 
     const emmiter = new EmmitterService({
-        debug: config.getOne(['emmitter.debug', 'app.debug', 'debug'], false),
-        logger: logger.child({ label: 'emmitter' }),
+        logger: logger.child({ 
+            label: 'emmitter',
+            level: firstDefined(
+                config.get('emmitter.log_level'),
+                config.get('app.log_level'),
+                config.get('log_level'),
+            )
+        }),
     })
 
     // const translator = createTranslatorService({
@@ -53,7 +59,7 @@ export async function createApp(options: AppOptions) {
         .setLogger(logger.child({ label: 'plugins' }))
         .load()
 
-    await emmiter.emitAndWait('plugins:loaded', { plugins: PluginService })
+    await emmiter.emit('plugins:loaded', { plugins: PluginService })
 
     await lifecycle.emit(['register', 'load', 'boot'])
 
